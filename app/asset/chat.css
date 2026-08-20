@@ -1,0 +1,35 @@
+@import "tailwindcss";
+.brand_fade {
+  opacity: 0;
+  filter: blur(8px);
+  transform: scale(0.9);
+}
+
+@layer utilities {
+  .flex-center {
+    @apply flex justify-center items-center;
+  }
+  .notice-option {
+    @apply w-4 cursor-pointer duration-100 hover:scale-150;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+@keyframes response-loading {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.response-loading {
+  animation: response-loading 3s infinite linear;
+}
