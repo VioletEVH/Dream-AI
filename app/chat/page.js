@@ -6,7 +6,7 @@ export default function Chat() {
   // 对话id自增
   const noticeIdRef = useRef(1);
 
-  // 对话轮数自增
+  // 对话轮数自增git
   const groupRef = useRef(1);
 
   // 终止最新对话
