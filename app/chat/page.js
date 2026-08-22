@@ -1,7 +1,9 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { Trash, RefreshCw, Copy, Share, Loader, Square } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import "../asset/chat.css";
+import { InputArea, MessageRow } from "../components/index.js";
+import { streamRequest } from "../lib/streamRequest.js";
 export default function Chat() {
   // 对话id自增
   const noticeIdRef = useRef(1);
@@ -15,6 +17,13 @@ export default function Chat() {
   // DOM_ref
   const brandRef = useRef(null);
   const listRef = useRef(null);
+
+  // DOM控制器
+  // 向下滚动按钮
+  const [scrollControl, setScrollControl] = useState({
+    showButton: false,
+    follow: true,
+  });
 
   // 对话列表
   const [notice, setNotice] = useState([]);
@@ -38,7 +47,7 @@ export default function Chat() {
   });
 
   // 流式更新函数
-  const updaterDelta = (delta, groupId) => {
+  const updaterDelta = (groupId, delta) => {
     setNotice((prev) =>
       prev.map((p) =>
         p.groupId === groupId && p.role === "assistant"
@@ -58,9 +67,24 @@ export default function Chat() {
     });
 
     try {
-      // 发送对话历史
-      await selectModel(history, groupId);
+      // 创建终止器
+      const controller = new AbortController();
+      abortRef.current = controller;
 
+      // 发送对话历史
+      await streamRequest(history, {
+        signal: current.signal,
+        onDelta: (delta) => updaterDelta(groupId, delta),
+      });
+
+      /*const fackResponse = await testReponse();
+      setNotice((prev) =>
+        prev.map((p) =>
+          p.groupId === groupId && p.role === "assistant"
+            ? { ...p, content: fackResponse }
+            : p,
+        ),
+      );*/
       setRequest({
         status: "idle",
         message: "请求成功",
@@ -72,20 +96,28 @@ export default function Chat() {
         const status = err.status;
         const message =
           status === 400
-            ? "请重新检查输入内容"
+            ? "请重新检查输入内容."
             : status === 401
-              ? "用户未登录"
+              ? "用户未登录."
               : status === 403
-                ? "用户未授权"
+                ? "用户未授权."
                 : status === 404
-                  ? "资源不存在"
-                  : "服务内部错误";
+                  ? "资源不存在."
+                  : "服务内部错误.";
 
         // 更新请求状态
         setRequest({
           status: "error",
           message: message,
         });
+
+        setNotice((prev) =>
+          prev.map((p) =>
+            p.groupId === groupId && p.role === "assistant"
+              ? { ...p, content: message }
+              : p,
+          ),
+        );
 
         // 打印错误信息
         console.warn(`HTTP  + ${status} : ${message}`);
@@ -105,14 +137,24 @@ export default function Chat() {
         });
 
         // ai回复显示
-        setNotice((prev) =>
-          prev.map((p) =>
-            p.groupId === groupId && p.role === "assistant"
-              ? { ...p, content: message }
-              : p,
-          ),
-        );
-
+        setNotice((prev) => {
+          const delta = prev.find(
+            (d) => d.groupId === groupId && d.role === "assistant",
+          ).content;
+          if (delta) {
+            return prev.map((p) =>
+              p.groupId === groupId && p.role === "assistant"
+                ? { ...p, content: delta }
+                : p,
+            );
+          } else {
+            return prev.map((p) =>
+              p.groupId === groupId && p.role === "assistant"
+                ? { ...p, content: message }
+                : p,
+            );
+          }
+        });
         // 重置终止控制器
         abortRef.current = null;
 
@@ -122,11 +164,20 @@ export default function Chat() {
 
         return;
       }
+
+      const message = "请求遇到问题，请重试";
       console.error("请求遇到问题", err.stack);
       setRequest({
         status: "error",
         message: message,
       });
+      setNotice((prev) =>
+        prev.map((p) =>
+          p.groupId === groupId && p.role === "assistant"
+            ? { ...p, content: message }
+            : p,
+        ),
+      );
     }
   };
 
@@ -182,7 +233,9 @@ export default function Chat() {
 
   // 处理重说事件
   const handleRetryRequest = async (groupId) => {
+    if (request.status === "loading") return;
     const history = retrySendHistory(groupId);
+    if (!history) return;
     sendRequest(history, groupId);
   };
 
@@ -195,95 +248,6 @@ export default function Chat() {
     });
   };
 
-  // 请求模型函数
-  const modelRequest = async (messages, groupId) => {
-    // 创建中止器
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    // 构建fetch请求
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ messages: messages }),
-      signal: controller.signal,
-    });
-
-    // 状态判断
-    if (!res.ok) {
-      const detail = await res.text();
-      console.error("错误", detail);
-      const error = new Error();
-      error.name = "HTTP Error";
-      error.status = res.status;
-      error.detail = detail;
-      throw error;
-    }
-
-    // 流式读取
-    // 响应体读取器
-    const reader = res.body.getReader();
-
-    // SSE字符数组解析器
-    const decoder = new TextDecoder("utf8");
-
-    // 收集回复内容
-    let buffer = "";
-
-    while (true) {
-      // 读取内容
-      // 获得字符数组value
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      // 解析字符数组
-      const text = decoder.decode(value, { stream: true });
-
-      // 拼接新字符串以及不完整的旧字符串
-      buffer += text;
-
-      // 处理消息不完整情况
-      // 消息的存在形式可能：'data:...\n\n data:...\'
-      const parts = buffer.split("\n\n");
-
-      // 导出永远可能残缺的最后一段字符串
-      buffer = parts.pop();
-
-      for (let part of parts) {
-        // 清洗复杂数据
-        // 数据可能形式： " id
-        //                 event
-        //                 data "
-        const data = part.split("\n").find((d) => d.startsWith("data:"));
-        if (!data) continue;
-
-        // 只获取data的对象内容
-        const json = data.slice(5).trim();
-
-        // SSE数据结束的标志：最后一组数据的data为"[DONE]"
-        if (json === "[DONE]") break;
-        try {
-          // 解析JSON字符串
-          const parse = JSON.parse(json);
-
-          // 获取每段data的回复内容
-          const delta = parse.choices?.[0].delta?.content;
-          console.log(delta);
-          if (delta) {
-            updaterDelta(delta, groupId);
-          }
-        } catch (err) {
-          console.warn("解析JSON数据时遇到问题，已跳过", json);
-        }
-      }
-    }
-  };
-  const selectModel = async (m = null, groupId = null) => {
-    return m ? modelRequest(m, groupId) : testReponse();
-  };
-
   // 终止请求函数
   const handleAbortResponse = () => {
     abortRef.current?.abort();
@@ -291,9 +255,11 @@ export default function Chat() {
 
   // 消息菜单选项
   // 删除消息
-  const handleNoticeDelete = (id) => {
-    handleAbortResponse();
-    setNotice((prev) => prev.filter((p) => p.groupId !== id));
+  const handleNoticeDelete = (groupId) => {
+    if (groupId === notice.at(-1)?.groupId) handleAbortResponse();
+    setNotice((prev) => {
+      return prev.filter((p) => p.groupId !== groupId);
+    });
   };
 
   // 复制消息
@@ -324,6 +290,28 @@ export default function Chat() {
     }
   };
 
+  // 子组件状态
+  // 加载占位气泡
+  const isLoadingBubbleShowed = (role, content, groupId) => {
+    return (
+      // role为AI时显示加载占位气泡
+      role === "assistant" &&
+      // 只在请求时显示
+      request.status === "loading" &&
+      // 出现内容时消失
+      content === "" &&
+      request.groupId === groupId
+    );
+  };
+
+  // 滚动底部
+  const scrollToBottom = () => {
+    const el = listRef.current;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: "smooth",
+    });
+  };
   // 监测值输出
   useEffect(() => {
     console.log(notice);
@@ -336,15 +324,46 @@ export default function Chat() {
 
   // 滚动监听
   useEffect(() => {
+    // 设置最小滚动距离容许向上翻滚微小距离查看内容
+    // 写在前面禁止notice的流式滚动
+    if (!scrollControl.follow) return;
     const el = listRef.current;
     if (!el) return;
-    el.scrollTo({
-      top: el.scrollHeight,
-      behavior: "smooth",
-    });
-  }, [notice]);
+    el.scrollTop = el.scrollHeight;
+  }, [notice, scrollControl]);
+
+  // 向下滚动按钮监听
+  // 事件监听器在每一次触发滚动都会执行handleScroll监测滚动值
+  // 滚动按钮和最小滚动距离会不断地更新
+  useEffect(() => {
+    const el = listRef.current;
+    const handleScroll = () => {
+      const { scrollHeight, clientHeight, scrollTop } = el;
+      const distance = scrollHeight - clientHeight - scrollTop;
+      setScrollControl({
+        showButton: distance > 200,
+        follow: distance < 15,
+      });
+    };
+    el.addEventListener("scroll", handleScroll);
+    return () => {
+      el.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
   return (
     <div className="relative w-full h-dvh px-4 py-4 grid grid-cols-[25%_50%_25%]">
+      {/* 底部滚动按钮 */}
+      {scrollControl.showButton && (
+        <div
+          onClick={() => scrollToBottom()}
+          className="absolute bottom-[2%] right-[2%] p-2 rounded-full bg-[#141414] shadow-[0_0_0_2px_#646464] cursor-pointer 
+          ease-linear duration-150 transition-all 
+          hover:bg-[#343434] hover:text-[#f02e24]"
+        >
+          <ArrowDown></ArrowDown>
+        </div>
+      )}
+
       {/* 侧边栏 */}
       <div className="w-full"></div>
       {/* 对话区域 */}
@@ -355,102 +374,16 @@ export default function Chat() {
         {/* 用户列表渲染输入内容 */}
         <div className="w-full flex flex-col gap-12">
           {notice.map((n) => (
-            <div key={n.id} className="w-full flex flex-col gap-4">
-              {/* 消息时间 */}
-              {n.role === "user" && (
-                <p className="text-xl text-center">{n.time}</p>
-              )}
-
-              {/* 用户消息区域 */}
-              {n.role === "user" && (
-                <div className={`w-full flex justify-end items-top gap-2`}>
-                  {/* 消息框 */}
-                  <div className="group relative max-w-[75%]">
-                    <div className="w-full px-6 py-2 bg-[#1a1a1a] rounded-xl text-xl wrap-break-word">
-                      <p className="select-none">
-                        {n.role === "user" && n.content}
-                      </p>
-                      {/* 内容菜单选项 */}
-                      <div
-                        className="absolute top-full right-0 p-2 pr-0
-                                   flex-center gap-4 pointer-events-none
-                                    opacity-0 duration-100 ease-linear
-                                    group-hover:opacity-100 group-hover:pointer-events-auto "
-                      >
-                        <Trash
-                          onClick={() => handleNoticeDelete(n.groupId)}
-                          className="notice-option"
-                        ></Trash>
-                        <RefreshCw
-                          onClick={() => handleRetryRequest(n.groupId)}
-                          className="notice-option"
-                        ></RefreshCw>
-                        <Copy
-                          onClick={() => handleNoticeCopy(n.content)}
-                          className="notice-option"
-                        ></Copy>
-                        <Share className="notice-option"></Share>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 用户头像 */}
-                  <div className="w-12 h-12 rounded-full shrink-0 bg-[#1a1a1a] cursor-pointer">
-                    <img className="object-cover" />
-                  </div>
-                </div>
-              )}
-              {/* AI消息区域 */}
-              {n.role === "assistant" && (
-                <div className={`w-full flex justify-start items-top gap-2 `}>
-                  {/* 模型头像 */}
-                  <div className="w-12 h-12 rounded-full shrink-0 bg-[#1a1a1a] cursor-pointer">
-                    <img className="object-cover" />
-                  </div>
-
-                  {/* 模型回复区域 */}
-                  {/* 等待过程占位气泡 */}
-                  {request.status === "loading" &&
-                    n.content === "" &&
-                    request.groupId === n.groupId && (
-                      <div className="relative w-[10%] flex-center bg-[#1a1a1a] rounded-xl">
-                        <Loader className="response-loading"></Loader>
-                      </div>
-                    )}
-                  {n.content !== "" && (
-                    <div className="group relative max-w-[75%]">
-                      <div className="w-full px-6 py-4 bg-[#1a1a1a] rounded-xl text-xl wrap-break-word">
-                        {/* 内容菜单选项 */}
-                        <div
-                          className="absolute top-full left-0 p-2 pr-0
-                                   flex-center gap-4 pointer-events-none
-                                    opacity-0 duration-100 ease-linear
-                                    group-hover:opacity-100 group-hover:pointer-events-auto "
-                        >
-                          <Trash
-                            onClick={() => handleNoticeDelete(n.groupId)}
-                            className="notice-option"
-                          ></Trash>
-                          <RefreshCw
-                            onClick={() => handleRetryRequest(n.groupId)}
-                            className="notice-option"
-                          ></RefreshCw>
-                          <Copy
-                            onClick={() => handleNoticeCopy(n.content)}
-                            className="notice-option"
-                          ></Copy>
-                          <Share className="notice-option"></Share>
-                        </div>
-                        {/* 回复内容 */}
-                        <p className="select-none leading-8 tracking-normal">
-                          {n.content}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+            <MessageRow
+              key={n.id}
+              notice={n}
+              isLoadingMubbleShowed={() =>
+                isLoadingBubbleShowed(n.role, n.content, n.groupId)
+              }
+              onDelete={handleNoticeDelete}
+              onCopy={handleNoticeCopy}
+              onRetry={handleRetryRequest}
+            ></MessageRow>
           ))}
         </div>
       </div>
@@ -468,63 +401,18 @@ export default function Chat() {
 
       {/* 输入区域 */}
       <div
-        className={`w-full sm:w-4/5 md:w-3/4 lg:w-2/3 xl:w-1/2
-                   h-12 sm:h-20 md:h-24 lg:h-28 
-                   absolute bottom-8 left-[50%]
-                   transition-all duration-150 ease-linear translate-x-[-50%]
-                   ${notice.length > 0 ? "translate-y-0 " : "translate-y-[-200%] "}
-                   `}
+        className={`absolute bottom-8 left-[50%] -translate-x-1/2
+                    w-full flex justify-center items-center
+             ${notice.length > 0 ? "translate-y-0 " : "translate-y-[-200%] "}`}
       >
-        <div className="relative w-full h-full">
-          <textarea
-            onKeyDown={(e) => handleEnterKey(e)}
-            className="w-full h-full
-                   rounded-md shadow-[0_0_2px_white] resize-none
-                   px-4 py-2
-                   focus:outline-none focus:ring-white focus:ring-1
-                    "
-            name="input"
-            value={inputValue}
-            maxLength="100"
-            placeholder="请输入你的需求吧"
-            onChange={(e) => handleInput(e.target.value)}
-          ></textarea>
-          {/* 功能按钮区域 */}
-          <div
-            className="absolute bottom-[10%] right-[3%] 
-                        flex justify-center items-center gap-8"
-          >
-            {/* 终止回复按钮 */}
-            {request.status === "loading" && (
-              <div
-                onClick={() => handleAbortResponse()}
-                className="rounded-[10px] bg-[#242424] p-2"
-              >
-                <Square className="cursor-pointer hover:scale-125 hover:text-[#ff1e00df] duration-100 ease-linear transition-all"></Square>
-              </div>
-            )}
-
-            {/* 输入提交按钮 */}
-            <button
-              className={`
-                      w-auto h-auto py-1.5 px-4
-                      rounded-md bg-[#3171f2] cursor-pointer
-                      transition-all duration-150 ease-linear
-                      disabled:cursor-not-allowed disabled:opacity-60 disabled:bg-[#79a6ff] 
-                      ${
-                        inputValue.trim() !== "" &&
-                        "hover:bg-[#79a6ff] hover:text-[black]active:bg-[#3171f2] active:text-[white] active:scale-90"
-                      }
-                      `}
-              disabled={
-                request.status === "loading" || inputValue.trim() === ""
-              }
-              onClick={() => handleNewRequest()}
-            >
-              <span>{request.status === "loading" ? "Loading" : "Enter"}</span>
-            </button>
-          </div>
-        </div>
+        <InputArea
+          inputValue={inputValue}
+          status={request.status}
+          onAbort={handleAbortResponse}
+          onEnter={handleEnterKey}
+          onInput={handleInput}
+          onSubmit={handleNewRequest}
+        ></InputArea>
       </div>
     </div>
   );
