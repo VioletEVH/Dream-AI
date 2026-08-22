@@ -1,8 +1,10 @@
 // ========== <!-->  消息气泡组件  <--!> ==========
-import { Trash, RefreshCw, Copy, Share } from "lucide-react";
+import { Trash, RefreshCw, Copy, Share, Loader } from "lucide-react";
 import "../asset/chat.css";
 export function MessageBubble({
   content,
+  isLoadingBubbleShowed,
+  isMessageShowed,
   groupId,
   role,
   onDelete,
@@ -14,13 +16,21 @@ export function MessageBubble({
     return role === "assistant" ? "-left-1.25" : "-right-1.25";
   };
   return (
-    <div className="group relative w-full px-4 py-2 bg-[#1a1a1a] rounded-xl text-xl wrap-break-word">
+    <div className="group relative w-full min-h-12 px-4 py-2 bg-[#1a1a1a] rounded-xl text-xl wrap-break-word">
       {/* 气泡尾巴 */}
       <div
-        className={`absolute top-1/2 -translate-y-1/2 w-3 h-3 rotate-45 bg-[#1a1a1a] ${bubbleTailPlaceStyle(role)}`}
+        className={`absolute top-6.25 -translate-y-1/2 w-3 h-3 rotate-45 bg-[#1a1a1a] ${bubbleTailPlaceStyle(role)}`}
       ></div>
+      {/* 加载占位气泡 */}
+      {isLoadingBubbleShowed && (
+        <div className="h-full flex justify-center items-center py-1">
+          <Loader className="response-loading"></Loader>
+        </div>
+      )}
       {/* 内容段落 */}
-      <p className="leading-8 tracking-normal">{content}</p>
+      {isMessageShowed && (
+        <p className="leading-8 tracking-normal">{content}</p>
+      )}
 
       {/* 气泡菜单功能区 */}
       <div
@@ -28,7 +38,7 @@ export function MessageBubble({
                             flex-center gap-4 pointer-events-none
                             opacity-0 duration-100 ease-linear
                             group-hover:opacity-100 group-hover:pointer-events-auto 
-                            ${isUser ? "right-0" : "left-0"}
+                            ${role === "user" ? "right-0" : "left-0"}
                             `}
       >
         <Trash

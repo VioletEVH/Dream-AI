@@ -20,10 +20,8 @@ export default function Chat() {
 
   // DOM控制器
   // 向下滚动按钮
-  const [scrollControl, setScrollControl] = useState({
-    showButton: false,
-    follow: true,
-  });
+  const [showScrollButton, setShowScrollButton] = useState(false);
+  const [follow, setFollow] = useState(true);
 
   // 对话列表
   const [notice, setNotice] = useState([]);
@@ -73,7 +71,7 @@ export default function Chat() {
 
       // 发送对话历史
       await streamRequest(history, {
-        signal: current.signal,
+        signal: controller.signal,
         onDelta: (delta) => updaterDelta(groupId, delta),
       });
 
@@ -292,14 +290,14 @@ export default function Chat() {
 
   // 子组件状态
   // 加载占位气泡
-  const isLoadingBubbleShowed = (role, content, groupId) => {
+  const isLoadingBubbleShowed = ({ role, content, groupId }) => {
     return (
       // role为AI时显示加载占位气泡
       role === "assistant" &&
       // 只在请求时显示
       request.status === "loading" &&
       // 出现内容时消失
-      content === "" &&
+      !content &&
       request.groupId === groupId
     );
   };
@@ -326,11 +324,11 @@ export default function Chat() {
   useEffect(() => {
     // 设置最小滚动距离容许向上翻滚微小距离查看内容
     // 写在前面禁止notice的流式滚动
-    if (!scrollControl.follow) return;
+    if (!follow) return;
     const el = listRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
-  }, [notice, scrollControl]);
+  }, [notice, follow]);
 
   // 向下滚动按钮监听
   // 事件监听器在每一次触发滚动都会执行handleScroll监测滚动值
@@ -340,10 +338,8 @@ export default function Chat() {
     const handleScroll = () => {
       const { scrollHeight, clientHeight, scrollTop } = el;
       const distance = scrollHeight - clientHeight - scrollTop;
-      setScrollControl({
-        showButton: distance > 200,
-        follow: distance < 15,
-      });
+      setShowScrollButton(distance > 200);
+      setFollow(distance < 15);
     };
     el.addEventListener("scroll", handleScroll);
     return () => {
@@ -353,7 +349,7 @@ export default function Chat() {
   return (
     <div className="relative w-full h-dvh px-4 py-4 grid grid-cols-[25%_50%_25%]">
       {/* 底部滚动按钮 */}
-      {scrollControl.showButton && (
+      {showScrollButton && (
         <div
           onClick={() => scrollToBottom()}
           className="absolute bottom-[2%] right-[2%] p-2 rounded-full bg-[#141414] shadow-[0_0_0_2px_#646464] cursor-pointer 
@@ -376,10 +372,8 @@ export default function Chat() {
           {notice.map((n) => (
             <MessageRow
               key={n.id}
-              notice={n}
-              isLoadingMubbleShowed={() =>
-                isLoadingBubbleShowed(n.role, n.content, n.groupId)
-              }
+              msg={n}
+              isLoadingBubbleShowed={isLoadingBubbleShowed(n)}
               onDelete={handleNoticeDelete}
               onCopy={handleNoticeCopy}
               onRetry={handleRetryRequest}
@@ -402,12 +396,15 @@ export default function Chat() {
       {/* 输入区域 */}
       <div
         className={`absolute bottom-8 left-[50%] -translate-x-1/2
-                    w-full flex justify-center items-center
+                    flex justify-center items-center
+                    w-full max-w-3xl px-6
+                    h-20 md:h-28 max-h-60
+                    transition-all duration-150 ease-linear
              ${notice.length > 0 ? "translate-y-0 " : "translate-y-[-200%] "}`}
       >
         <InputArea
           inputValue={inputValue}
-          status={request.status}
+          isLoading={request.status === "loading"}
           onAbort={handleAbortResponse}
           onEnter={handleEnterKey}
           onInput={handleInput}
