@@ -1,26 +1,30 @@
 // ========== <!-->  消息气泡组件  <--!> ==========
-import { Trash, RefreshCw, Copy, Share, Loader } from "lucide-react";
+import { Trash, RefreshCw, Copy, Loader } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import "../asset/chat.css";
 export function MessageBubble({
   content,
   isLoadingBubbleShowed,
-  isMessageShowed,
   groupId,
   role,
   onDelete,
   onRetry,
   onCopy,
 }) {
-  // 气泡尾巴位置
-  const bubbleTailPlaceStyle = (role) => {
-    return role === "assistant" ? "-left-1.25" : "-right-1.25";
+  // AI回复内容显示
+  const isMessageShowed = () => {
+    return content !== "";
+  };
+
+  // 用户内容显示
+  const getUserContent = () => {
+    if (role === "user") return content;
   };
   return (
-    <div className="group relative w-full min-h-12 px-4 py-2 bg-[#1a1a1a] rounded-xl text-xl wrap-break-word">
-      {/* 气泡尾巴 */}
-      <div
-        className={`absolute top-6.25 -translate-y-1/2 w-3 h-3 rotate-45 bg-[#1a1a1a] ${bubbleTailPlaceStyle(role)}`}
-      ></div>
+    <div
+      className={`group relative w-full min-h-12 flex-center px-5 rounded-xl text-[18px] text-[#F5F7FF] wrap-break-word bg-[#202020] `}
+    >
       {/* 加载占位气泡 */}
       {isLoadingBubbleShowed && (
         <div className="h-full flex justify-center items-center py-1">
@@ -28,8 +32,22 @@ export function MessageBubble({
         </div>
       )}
       {/* 内容段落 */}
-      {isMessageShowed && (
-        <p className="leading-8 tracking-normal">{content}</p>
+      {isMessageShowed() && (
+        <p className={`leading-8 tracking-normal whitespace-pre-wrap`}>
+          {getUserContent()}
+          {role === "assistant" && (
+            <div
+              className="prose prose-invert prose-lg max-w-none w-full overflow-x-auto
+                prose-code:before:content-none prose-code:after:content-none
+                prose-p:my-2 prose-headings:mt-6 prose-headings:mb-3
+                prose-pre:overflow-x-auto"
+            >
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {content}
+              </ReactMarkdown>
+            </div>
+          )}
+        </p>
       )}
 
       {/* 气泡菜单功能区 */}
@@ -50,7 +68,6 @@ export function MessageBubble({
           className="notice-option"
         ></RefreshCw>
         <Copy onClick={() => onCopy(content)} className="notice-option"></Copy>
-        <Share className="notice-option"></Share>
       </div>
     </div>
   );

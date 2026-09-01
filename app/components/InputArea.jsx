@@ -1,4 +1,5 @@
 import { Square } from "lucide-react";
+import "../asset/chat.css";
 export function InputArea({
   inputValue,
   isLoading,
@@ -11,8 +12,8 @@ export function InputArea({
     <div className="relative w-full h-full">
       <textarea
         onKeyDown={(e) => onEnter(e)}
-        className="w-full h-full px-4 py-3
-                   rounded-[25px] shadow-[0_0_3px_#F5F7FF] resize-none border-none
+        className="w-full h-full px-5 py-3 
+                   rounded-3xl shadow-[0_0_2px_white] resize-none border-none
                    bg-[#141414] duration-100 transition-all ease-linear
                    focus:outline-none focus:shadow-[0_0_0_1.5px_#F5F7FF] focus:border-none
                     "

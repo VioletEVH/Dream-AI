@@ -33,3 +33,46 @@
 .response-loading {
   animation: response-loading 3s infinite linear;
 }
+
+.toast {
+  transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateY(-20px);
+}
+.toast.open {
+  opacity: 1;
+  transform: translateY(0);
+}
+.loading-enter {
+  transition: all 0.3s ease;
+  opacity: 0;
+  transform: scale(0);
+}
+.loading-fadein {
+  opacity: 1;
+  transform: scale(1);
+}
+.loading-loading-message {
+  color: #017cdb;
+}
+.loading-success-message {
+  color: #51fc73;
+}
+.loading-failed-message {
+  color: #ea4343;
+}
+.loading-click-no {
+  background-color: #79a6ff;
+  pointer-events: none;
+}
+.loading-click-yes {
+}
+.loading-spin {
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

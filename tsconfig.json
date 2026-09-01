@@ -29,7 +29,8 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts",
-    "app/components/MessageBubble.jsx"
+    "app/components/MessageBubble.jsx",
+    "app/components/PrimaryToast.jsx"
   ],
   "exclude": ["node_modules"]
 }

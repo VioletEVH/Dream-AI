@@ -14,42 +14,20 @@ export function MessageRow({
   // role判断
   const isUser = role === "user";
 
-  // AI回复内容显示
-  const isMessageShowed = () => {
-    return content !== "";
-  };
-
-  // user/ai块横向排列顺序布局
-  const flexRowOrder = () => {
-    return isUser ? "" : "flex-row-reverse";
-  };
   return (
-    <div className="w-full flex flex-col gap-4">
-      {/* 时间戳 */}
-      {isUser && <p className={"text-xl text-center"}>{time}</p>}
-
-      {/* 气泡区域 */}
-      <div
-        className={`w-full flex justify-end items-start gap-2  ${flexRowOrder()}`}
-      >
-        <div className="max-w-[75%]">
-          <MessageBubble
-            content={content}
-            isLoadingBubbleShowed={isLoadingBubbleShowed}
-            isMessageShowed={isMessageShowed()}
-            groupId={groupId}
-            role={role}
-            onCopy={onCopy}
-            onDelete={onDelete}
-            onRetry={onRetry}
-          ></MessageBubble>
-        </div>
-
-        {/* 头像 */}
-        <div className="w-12 h-12 rounded-full shrink-0 bg-[#1a1a1a] cursor-pointer">
-          <img className="object-cover" />
-        </div>
-      </div>
+    <div
+      className={`w-full flex items-center ${isUser ? "justify-end " : "justify-start"}`}
+    >
+      <MessageBubble
+        content={content}
+        time={time}
+        isLoadingBubbleShowed={isLoadingBubbleShowed}
+        groupId={groupId}
+        role={role}
+        onCopy={onCopy}
+        onDelete={onDelete}
+        onRetry={onRetry}
+      ></MessageBubble>
     </div>
   );
 }

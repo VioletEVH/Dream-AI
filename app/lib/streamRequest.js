@@ -81,7 +81,7 @@ export const streamRequest = async (messages, { signal, onDelta }) => {
           onDelta(delta);
         }
       } catch (err) {
-        console.warn("解析JSON数据时遇到问题，已跳过", json);
+        console.warn("解析JSON数据时遇到问题,已跳过", json, err);
       }
     }
   }
