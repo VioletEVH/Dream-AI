@@ -1,6 +1,7 @@
+"use client";
 import { useState } from "react";
 import { X } from "lucide-react";
-export default function PrimaryTaost({ visible, message, onSured, onAborted }) {
+export function PrimaryTaost({ visible, message, onSured, onAborted }) {
   return (
     visible && (
       <div className="absolute w-1/4 h-1/5 top-1/2 left-1/2 -translate-1/2 z-19">

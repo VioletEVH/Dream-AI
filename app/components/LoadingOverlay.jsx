@@ -1,3 +1,4 @@
+"use client";
 import "../asset/chat.css";
 import { useState, useEffect, useRef, useMemo } from "react";
 export function LoadingOverlay({

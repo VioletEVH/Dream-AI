@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { useState, useRef, useEffect } from "react";
-import { loadSessions, loadUserConfig } from "../lib";
+import { loadSessions, loadUserConfig } from "../../lib";
 export function x() {
   const willBorthTaskRef = useRef(null);
 

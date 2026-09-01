@@ -12,6 +12,9 @@
   .notice-option {
     @apply w-4 cursor-pointer duration-100 hover:scale-150;
   }
+  .transition-short {
+    @apply transition-all duration-100 ease-linear;
+  }
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;

@@ -13,7 +13,7 @@ export function InputArea({
       <textarea
         onKeyDown={(e) => onEnter(e)}
         className="w-full h-full px-5 py-3 
-                   rounded-3xl shadow-[0_0_2px_white] resize-none border-none
+                   rounded-2xl shadow-[0_0_2px_white] resize-none border-none
                    bg-[#141414] duration-100 transition-all ease-linear
                    focus:outline-none focus:shadow-[0_0_0_1.5px_#F5F7FF] focus:border-none
                     "
