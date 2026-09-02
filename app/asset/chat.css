@@ -73,7 +73,11 @@
 .loading-spin {
   animation: spin 0.75s linear infinite;
 }
-
+.select-origin {
+  color: #0d7eff;
+  shadow: 0 0 2px 2px #0d52ff;
+  background: #181818;
+}
 @keyframes spin {
   to {
     transform: rotate(360deg);

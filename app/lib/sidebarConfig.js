@@ -11,6 +11,7 @@ export const newTalkAndRecord = [
     id: "plus",
     icon: Plus,
     label: "新会话",
+    href: "/chat",
   },
   /*{
       id: "trophy",
@@ -33,6 +34,7 @@ export const funcConfig = [
     id: "models-ground",
     label: "模型广场",
     icon: Box,
+    href: "/models",
   },
   {
     id: "toggle-theme",

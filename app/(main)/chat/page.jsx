@@ -13,7 +13,7 @@ import { InputArea, MessageBubble } from "../../components/index.js";
 import {
   streamRequest,
   saveSessions,
-  saveUserConfig,
+  saveMemoryConfig,
   makeMsg,
   timeCut,
 } from "../../lib/index.js";
@@ -30,7 +30,7 @@ export default function ChatPage() {
     currentSessionId,
     setCurrentSessionId,
     setTotalTalks,
-    userConfig,
+    memoryConfig,
   } = useChatContext();
 
   // 终止最新对话
@@ -224,8 +224,8 @@ export default function ChatPage() {
     ]);
 
     // 保存用户数据
-    saveUserConfig({
-      ...userConfig.current,
+    saveMemoryConfig({
+      ...memoryConfig.current,
       lastSessionId: talkConfig.id,
       lastQueryTime: talkConfig.lastQueryTime,
     });

@@ -9,16 +9,19 @@ import { SidebarRow, PrimaryTaost } from "../components/index.js";
 import { useState, useRef, useEffect } from "react";
 
 // 导入侧边栏配置
-import { newTalkAndRecord, funcConfig } from "../lib/index.js";
+import { newTalkAndRecord, funcConfig, PROVIDERS } from "../lib/index.js";
 
 // 导入Context
 import { useChatContext } from "../context/index.js";
 
 // 导入lib工具
-import { saveSessions, saveUserConfig } from "../lib/index.js";
+import { saveSessions, saveMemoryConfig } from "../lib/index.js";
 
 // 导入CSS文件
 import "../asset/chat.css";
+
+// 导入路由
+import Link from "next/link.js";
 
 // ========== 组件出口 ==========
 export function MainLayoutShell({ children }) {
@@ -32,11 +35,18 @@ export function MainLayoutShell({ children }) {
     setCurrentSessionId,
     deferCurrentTalk,
     deferSidebarTalksRecord,
-    userConfig,
+    modelsOrigin,
+    setModelsOrigin,
+    setModel,
+    setModelsList,
+    memoryConfig,
   } = useChatContext();
-
+  console.log("侧边栏测试记忆厂商", memoryConfig);
   // 路由切换的DOM
   const mainRef = useRef(null);
+
+  // 模型厂商列表
+  const [isModelsOriginShowed, setIsModelsOriginShowed] = useState(false);
 
   // DOM控制器
   // 向下滚动按钮
@@ -48,6 +58,35 @@ export function MainLayoutShell({ children }) {
     show: false,
     id: null,
   });
+
+  // 打开模型厂商列表
+  const handleOpenModelsOriginList = () => {
+    if (isModelsOriginShowed) {
+      setIsModelsOriginShowed(false);
+      return;
+    }
+    setIsModelsOriginShowed(true);
+  };
+
+  const handleCloseModelsOriginList = () => {
+    setIsModelsOriginShowed(false);
+  };
+
+  // 模型厂商选择
+  const handleSelectOrigin = (id) => {
+    const origin = PROVIDERS.find((p) => p.id === id);
+
+    // 更新厂商
+    setModelsOrigin(origin);
+
+    // 更新初始模型
+    setModel(origin.models[0]);
+
+    // 更新模型列表
+    setModelsList(origin.models);
+    handleCloseModelsOriginList();
+    saveMemoryConfig({ ...memoryConfig.current, lastModelOriginId: id });
+  };
 
   // 创建新对话
   const handleCreateNewTalk = () => {
@@ -72,20 +111,22 @@ export function MainLayoutShell({ children }) {
     setCurrentSessionId(id);
 
     // 保存用户数据
-    saveUserConfig({
-      ...userConfig,
+    saveMemoryConfig({
+      ...memoryConfig,
       lastSessionId: id,
       lastQueryTime: new Date().getTime(),
     });
   };
 
-  // 侧边栏对话功能
+  // 对话功能
   const handleSidebarClick = (prop) => {
     const config = {
       plus: handleCreateNewTalk,
     };
     config[prop.id]?.();
   };
+
+  //
 
   // 删除侧边栏记录
   const handleConfirmDelete = (id) => {
@@ -161,7 +202,7 @@ export function MainLayoutShell({ children }) {
     >
       {/* 模糊顶栏 */}
       <div
-        className="fixed w-full h-[8%] flex flex-col  bg-[#101010] z-19
+        className="fixed w-full h-[8%] flex flex-col  bg-[#101010] z-18
                 mask-[linear-gradient(to_bottom,#101010_0%,#101010_80%,transparent_100%)]"
       ></div>
       {/* 底部滚动按钮 */}
@@ -192,10 +233,39 @@ export function MainLayoutShell({ children }) {
             <h1 className="text-center text-3xl pt-4">AI Agent</h1>
 
             {/* 模型状态 */}
-            <div className="w-full pt-6">
-              <div className="relative py-1.5 rounded-2xl shadow-[0_0_0_2px_#242424] cursor-pointer transition duraion-150 ease-linear hover:bg-[#f6261b]">
-                <p className="text-center">Claude-opus5-high</p>
+            <div
+              tabIndex={0}
+              onBlur={() => handleCloseModelsOriginList()}
+              className="relative w-full pt-6"
+            >
+              <div
+                onClick={() => handleOpenModelsOriginList()}
+                className={`relative py-1.5 rounded-2xl shadow-[0_0_0_2px_#242424] cursor-pointer transition-short
+                 hover:bg-[#f6261b] `}
+              >
+                <p className="text-center">{modelsOrigin?.name}</p>
                 <ChevronsUpDown className="absolute top-1/2 right-2 -translate-y-1/2 scale-60"></ChevronsUpDown>
+              </div>
+              {/* 模型列表 */}
+              <div
+                className={`absolute top-0 -right-full w-full px-2 transition-short origin-left 
+                 ${isModelsOriginShowed ? "opacity-100 scale-x-100  pointer-events-auto" : "opacity-0 scale-x-0 blur-md pointer-events-none"}`}
+              >
+                <div
+                  className={`bg-[#141414] rounded-xl overflow-hidden flex flex-col shadow-[0_0_0_1px_#242424]`}
+                >
+                  {PROVIDERS.map((m) => (
+                    <div
+                      key={m.id}
+                      onClick={() => handleSelectOrigin(m.id)}
+                      className={`flex-center py-2 px-2 transition-short  cursor-pointer
+                          hover:bg-[#f6261b]
+                          `}
+                    >
+                      {m.name}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -207,7 +277,9 @@ export function MainLayoutShell({ children }) {
                   className="w-full"
                   onClick={() => handleSidebarClick(prop)}
                 >
-                  <SidebarRow icon={prop.icon} text={prop.label}></SidebarRow>
+                  <Link href={`${prop.href}`}>
+                    <SidebarRow icon={prop.icon} text={prop.label}></SidebarRow>
+                  </Link>
                 </div>
               ))}
             </div>
@@ -238,7 +310,9 @@ export function MainLayoutShell({ children }) {
             <div className="w-full flex flex-col gap-2">
               {funcConfig.map((f) => (
                 <div key={f.id}>
-                  <SidebarRow icon={f.icon} text={f.label}></SidebarRow>
+                  <Link href={`${f.href}`}>
+                    <SidebarRow icon={f.icon} text={f.label}></SidebarRow>
+                  </Link>
                 </div>
               ))}
             </div>
@@ -256,7 +330,7 @@ export function MainLayoutShell({ children }) {
       {/* 对话区域 */}
       <main
         ref={mainRef}
-        className="flex-1 min-w-0 [grid-area:main] bg-[#101010] overflow-y-scroll scrollbar-hide z-18"
+        className="flex-1 min-w-0 [grid-area:main] bg-[#101010] overflow-y-scroll scrollbar-hide z-17"
       >
         {children}
       </main>

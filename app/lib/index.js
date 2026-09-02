@@ -1,8 +1,8 @@
 export {
   loadSessions,
   saveSessions,
-  loadUserConfig,
-  saveUserConfig,
+  loadMemoryConfig,
+  saveMemoryConfig,
 } from "./storage.js";
 export { streamRequest } from "./streamRequest.js";
 export { makeMsg } from "./makeMsg.js";

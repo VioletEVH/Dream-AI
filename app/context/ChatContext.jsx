@@ -1,6 +1,11 @@
 "use client";
 import { useState, useRef, useContext, createContext, useEffect } from "react";
-import { loadSessions, loadUserConfig } from "../lib/index.js";
+import {
+  loadSessions,
+  loadMemoryConfig,
+  PROVIDERS,
+  saveMemoryConfig,
+} from "../lib/index.js";
 // 创建频道
 const ChatContext = createContext();
 
@@ -11,6 +16,18 @@ export function ChatProvider({ children }) {
 
   // 当前会话id
   const [currentSessionId, setCurrentSessionId] = useState(null);
+
+  // 记忆配置
+  const memoryConfig = useRef(null);
+
+  // 记忆模型厂商
+  const [modelsOrigin, setModelsOrigin] = useState(null);
+
+  // 记忆模型
+  const [model, setModel] = useState(null);
+
+  // 模型列表
+  const [modelsList, setModelsList] = useState();
 
   // 推导对话数据
   const deferCurrentTalk = totalTalks.find(
@@ -23,9 +40,6 @@ export function ChatProvider({ children }) {
       .sort((a, b) => b.lastQueryTime - a.lastQueryTime)
       .slice(0, 6) || [];
 
-  // 用户配置
-  const userConfig = useRef(null);
-
   const value = {
     totalTalks,
     setTotalTalks,
@@ -33,32 +47,56 @@ export function ChatProvider({ children }) {
     setCurrentSessionId,
     deferCurrentTalk,
     deferSidebarTalksRecord,
-    userConfig,
+    modelsOrigin,
+    setModelsOrigin,
+    model,
+    setModel,
+    modelsList,
+    setModelsList,
+    memoryConfig,
   };
 
   useEffect(() => {
-    //localStorage.clear();
     // 读取用户数据
-    userConfig.current = loadUserConfig();
+    memoryConfig.current = loadMemoryConfig();
 
-    const user = userConfig.current;
-    console.log(userConfig.current);
+    const memory = memoryConfig.current;
+    console.log(memoryConfig.current);
 
     // 新用户/未登录
     if (
-      !user ||
-      (user.lastSessionId &&
-        new Date().getTime() - user.lastQueryTime > user.maxAge)
+      !memory ||
+      (memory.lastSessionId &&
+        new Date().getTime() - memory.lastQueryTime > memory.maxAge)
     ) {
       // 导航到首页
       // ...
       console.log("首页");
+      saveMemoryConfig({
+        maxAge: 36000,
+        lastModelOriginId: PROVIDERS[0].id,
+        lastModelId: PROVIDERS[0].models[0].id,
+      });
       return;
     }
 
     // 用户数据有效，读取最后一次对话的目标id
-    setCurrentSessionId(user.lastSessionId);
-    console.log("记忆对话id", user.lastSessionId);
+    setCurrentSessionId(memory.lastSessionId);
+    console.log("记忆对话id", memory.lastSessionId);
+
+    // 厂商设置
+    const origin =
+      PROVIDERS.find((p) => p.id === memory.lastModelOriginId) || PROVIDERS[0];
+    setModelsOrigin(origin);
+
+    // 模型更新
+    setModel(
+      origin.models.find((m) => m.id === memoryConfig.current.lastModelId) ||
+        origin.models[0],
+    );
+
+    // 模型列表更新
+    setModelsList(origin.models);
 
     // 恢复对话数据
     const { success, sessions } = loadSessions();

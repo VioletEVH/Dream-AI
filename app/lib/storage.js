@@ -65,12 +65,15 @@ export function saveSessions(sessions = []) {
  * @returns parse: {
  *    success: true/false,
  *    userName: String,
+ *    lastModelOriginId:String,   default: "Anthropic"
+ *    lastModelId: String,      default: "claude-sonnet-5"
  *    lastSession: Object { id: String, time: new Date().getItem(),maxAge: 36000},
- *    profileUrl: String
+ *    lastSessionId: String,
+ *    maxAge: 36000
  *
  * }
  */
-export function loadUserConfig() {
+export function loadMemoryConfig() {
   const save = localStorage.getItem(USER);
   if (!save) return;
   try {
@@ -82,6 +85,11 @@ export function loadUserConfig() {
 }
 
 // 保存用户数据
-export function saveUserConfig(config = { maxAge: 36000 }) {
+export function saveMemoryConfig(
+  config = {
+    maxAge: 36000,
+    lastModelId: "claude-opus-5-high",
+  },
+) {
   localStorage.setItem(USER, JSON.stringify(config));
 }
