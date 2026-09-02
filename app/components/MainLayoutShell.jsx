@@ -22,6 +22,7 @@ import "../asset/chat.css";
 
 // 导入路由
 import Link from "next/link.js";
+import { Auth } from "./auth.jsx";
 
 // ========== 组件出口 ==========
 export function MainLayoutShell({ children }) {
@@ -53,11 +54,19 @@ export function MainLayoutShell({ children }) {
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [follow, setFollow] = useState(true);
 
+  // 用户认证
+  const [isAuthShowed, setIsAuthShowed] = useState(false);
+
   // 删除对话记录确认
   const [deleteConfirm, setDeleteConfirm] = useState({
     show: false,
     id: null,
   });
+
+  // 关闭认证界面
+  const handleCloseAuth = () => {
+    setIsAuthShowed(false);
+  };
 
   // 打开模型厂商列表
   const handleOpenModelsOriginList = () => {
@@ -334,6 +343,14 @@ export function MainLayoutShell({ children }) {
       >
         {children}
       </main>
+      {isAuthShowed && (
+        <div className="absolute top-1/2 left-1/2 w-full h-full z-19 -translate-x-1/2 -translate-y-1/2">
+          <Auth
+            isShowed={isAuthShowed}
+            onClose={() => handleCloseAuth()}
+          ></Auth>
+        </div>
+      )}
     </div>
   );
 }

@@ -15,6 +15,12 @@
   .transition-short {
     @apply transition-all duration-100 ease-linear;
   }
+  .primary-input {
+    @apply w-64 h-8 pl-2 py-0.5 border-none outline-none shadow-[0_0_0_1px_#545454] rounded-xs;
+  }
+  .primary-label {
+    @apply w-12 lg:w-16 h-8 flex justify-center items-center;
+  }
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;

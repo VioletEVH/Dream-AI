@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 
 // 导入lucide图标库
-import { Brain } from "lucide-react";
+import { Brain, ArrowDown } from "lucide-react";
 
 // 导入CSS文件
 import "../../asset/chat.css";
@@ -38,6 +38,13 @@ export default function ChatPage() {
 
   // DOM_ref
   const brandRef = useRef(null);
+
+  const mainRef = useRef(null);
+
+  // DOM控制器
+  // 向下滚动按钮
+  const [showScrollButton, setShowScrollButton] = useState(false);
+  const [follow, setFollow] = useState(true);
 
   // 输入值
   const [inputValue, setInputValue] = useState("");
@@ -411,10 +418,61 @@ export default function ChatPage() {
     };
   }, [totalTalks]);
 
+  // 滚动底部
+  const scrollToBottom = () => {
+    const el = mainRef.current;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: "smooth",
+    });
+  };
+
+  // ========== 副作用监听——useEffect ==========
+  // ===== 滚动监听 -----
+  useEffect(() => {
+    // 设置最小滚动距离容许向上翻滚微小距离查看内容
+    // 写在前面禁止notice的流式滚动
+    if (!follow) return;
+    const el = mainRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, [deferCurrentTalk, follow]);
+
+  // 向下滚动按钮监听
+  // 事件监听器在每一次触发滚动都会执行handleScroll监测滚动值
+  // 滚动按钮和最小滚动距离会不断地更新
+  useEffect(() => {
+    const el = mainRef.current;
+    const handleScroll = () => {
+      const { scrollHeight, clientHeight, scrollTop } = el;
+      const distance = scrollHeight - clientHeight - scrollTop;
+      setShowScrollButton(distance > 200);
+      setFollow(distance < 15);
+    };
+    el?.addEventListener("scroll", handleScroll);
+    return () => {
+      el?.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+  // ===== end =====
   return (
-    <div className="w-full h-full flex gap-2">
+    <div className="relative w-full h-full flex gap-2">
+      {/* 底部滚动按钮 */}
+      {showScrollButton && (
+        <div
+          onClick={() => scrollToBottom()}
+          className="absolute bottom-[2%] right-[2%] p-2 rounded-full bg-[#141414] shadow-[0_0_0_2px_#646464] cursor-pointer 
+          ease-linear duration-150 transition-all 
+          hover:bg-[#343434] hover:text-[#f02e24]"
+        >
+          <ArrowDown></ArrowDown>
+        </div>
+      )}
       {/* 对话区域 */}
-      <main className="relative w-full h-dvh px-8 bg-[#101010] overflow-y-scroll scrollbar-hide ">
+      <main
+        ref={mainRef}
+        className="relative w-full h-dvh px-8 bg-[#101010] overflow-y-scroll scrollbar-hide "
+      >
         {/* 用户列表渲染输入内容 */}
         <div className="w-full flex flex-col gap-12 pt-[8%] pb-[20%]">
           {deferCurrentTalk?.sessions?.map((n) => (
@@ -464,7 +522,7 @@ export default function ChatPage() {
       <div
         ref={brandRef}
         className={`flex justify-between items-center gap-4 
-                    absolute top-[32%] left-[50%] text-2xl cursor-pointer 
+                    absolute top-[32%] left-[40%] text-2xl cursor-pointer 
                     transition-all duration-100 blur-[0] ease-linear  translate-x-[-50%]
                     ${deferCurrentTalk?.sessions?.length > 0 ? "opacity-0 blur-sm scale-80 pointer-events-none" : ""} `}
       >
@@ -474,7 +532,7 @@ export default function ChatPage() {
 
       {/* 输入区域 */}
       <div
-        className={`absolute bottom-2 left-[50%] -translate-x-1/2
+        className={`absolute bottom-2 left-[40%] -translate-x-1/2
                     flex justify-center items-center
                     w-full max-w-3xl px-6
                     h-20 md:h-28 max-h-60

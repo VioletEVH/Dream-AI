@@ -13,7 +13,7 @@ export function ModelCard({ label, message, upLoad, downLoad }) {
           <Brain className="w-full h-full scale-60 object-fill"></Brain>
         </div>
         {/* 模型信息 */}
-        <div className="flex-1 flex flex-col justify-start items-center gap-3 pt-4">
+        <div className="flex-1 flex flex-col justify-start items-center gap-4 pt-2">
           {/* 模型名称 */}
           <p className="text-md">{label}</p>
 

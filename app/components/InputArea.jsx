@@ -72,7 +72,7 @@ export function InputArea({
           <div
             tabIndex={0}
             onBlur={() => handleCloseModelsList()}
-            className="relative"
+            className="relative flex-center"
           >
             {/* 当前模型 */}
             <div
@@ -80,7 +80,7 @@ export function InputArea({
               className="flex px-4 pl-6 py-2  gap-2 rounded-xl bg-[#black] overflow-hidden cursor-pointer
                           group transition-short hover:bg-[#242424] hover:text-[#ff3329]"
             >
-              <p className="w-40 group-hover:scale-110 text-center transition-short">
+              <p className="group-hover:scale-110 text-center transition-short">
                 {model?.label}
               </p>
               <ChevronsUpDown className="group-hover:scale-110 transition-short scale-70"></ChevronsUpDown>
@@ -88,7 +88,7 @@ export function InputArea({
             {/* 模型列表 */}
 
             <div
-              className={`absolute bottom-[130%] left-0 
+              className={`absolute bottom-[130%] right-0
                             rounded-xl bg-[#141414] shadow-[0_0_0_1px_#343434] overflow-hidden
                             transition-short origin-bottom
                             ${isModelsShowed ? "opacity-100 scale-y-100" : "opacity-0 scale-y-0"}

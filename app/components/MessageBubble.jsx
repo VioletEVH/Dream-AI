@@ -23,7 +23,7 @@ export function MessageBubble({
   };
   return (
     <div
-      className={`group relative w-full min-h-12 flex-center px-5 rounded-xl text-[18px] text-[#F5F7FF] wrap-break-word bg-[#202020] `}
+      className={`group relative w-full min-h-12 flex-center px-5 rounded-xl text-[18px] text-[#F5F7FF] wrap-break-word bg-[#181818] `}
     >
       {/* 加载占位气泡 */}
       {isLoadingBubbleShowed && (
@@ -39,7 +39,7 @@ export function MessageBubble({
             <div
               className="prose prose-invert prose-lg max-w-none w-full overflow-x-auto
                 prose-code:before:content-none prose-code:after:content-none
-                prose-p:my-2 prose-headings:mt-6 prose-headings:mb-3
+                prose-p:my-4 prose-p:mx-8  prose-headings:mt-3 prose-headings:mb-3
                 prose-pre:overflow-x-auto"
             >
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
