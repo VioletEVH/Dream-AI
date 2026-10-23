@@ -51,11 +51,6 @@
 | ![移动端对话](screenshots/mobile-chat.png) | ![移动端账户](screenshots/mobile-account.png) |
 
 <details>
-<summary>其他截图</summary>
-
-| 厂商切换                                     | 历史对话                             |
-| -------------------------------------------- | ------------------------------------ |
-| ![厂商切换](screenshots/upstream-select.png) | ![历史对话](screenshots/history.png) |
 
 </details>
 
