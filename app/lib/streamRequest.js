@@ -1,88 +1,151 @@
-// 请求模型函数
-/**
- *
- * @param {*} messages [Array-Object] 对话历史
- * @param {*} groupId [Number] 对话轮数
- * @param {*} abort [useRef] 外部的请求终止控制变量
- * @param {*} onUpdater [Function] 流式数据追加更新函数，所需参数：groupId，delta-最终解析出的内容
- */
-export const streamRequest = async (messages, { signal, onDelta }) => {
-  // 构建fetch请求
-  const res = await fetch("/api/chat", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ messages: messages }),
-    signal: signal,
-  });
-
-  // 状态判断
-  if (!res.ok) {
-    const detail = await res.text();
-    console.error("错误", detail);
-    const error = new Error();
-    error.name = "HTTP Error";
-    error.status = res.status;
-    error.detail = detail;
-    throw error;
-  }
-
-  // 流式读取
-  // 响应体读取器
-  const reader = res.body.getReader();
-
-  // SSE字符数组解析器
-  const decoder = new TextDecoder("utf8");
-
-  // 收集回复内容
-  let buffer = "";
-
-  while (true) {
-    // 读取内容
-    // 获得字符数组value
-    const { done, value } = await reader.read();
-    if (done) break;
-
-    // 解析字符数组
-    const text = decoder.decode(value, { stream: true });
-
-    // 拼接新字符串以及不完整的旧字符串
-    buffer += text;
-
-    // 处理消息不完整情况
-    // 消息的存在形式可能：'data:...\n\n data:...\'
-    const parts = buffer.split("\n\n");
-
-    // 导出永远可能残缺的最后一段字符串
-    buffer = parts.pop();
-
-    for (let part of parts) {
-      // 清洗复杂数据
-      // 数据可能形式： " id
-      //                 event
-      //                 data "
-      const data = part.split("\n").find((d) => d.startsWith("data:"));
-      if (!data) continue;
-
-      // 只获取data的对象内容
-      const json = data.slice(5).trim();
-
-      // SSE数据结束的标志：最后一组数据的data为"[DONE]"
-      if (json === "[DONE]") break;
-      try {
-        // 解析JSON字符串
-        const parse = JSON.parse(json);
-
-        // 获取每段data的回复内容
-        const delta = parse.choices?.[0].delta?.content;
-        console.log(delta);
-        if (delta) {
-          onDelta(delta);
-        }
-      } catch (err) {
-        console.warn("解析JSON数据时遇到问题,已跳过", json, err);
-      }
+import {
+    toApiError,
+    toNetworkError,
+    createApiError,
+    isApiError,
+} from "./apiError.js";
+import { API, CODES } from "../shared/index.js";
+export const streamRequest = async (
+    body,
+    { signal, onDelta, onAgent = () => {} },
+) => {
+    let res;
+    try {
+        res = await fetch(API.CHAT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+            signal,
+        });
+    } catch (err) {
+        // fetch 只在传输失败时才 reject：断网、DNS、CORS、超时、用户中断
+        throw toNetworkError(err);
     }
-  }
+
+    if (!res.ok) {
+        throw await toApiError(res);
+    }
+
+    // 流式响应必须有 body。没有说明被中间层（网关/代理）改写过
+    if (!res.body) {
+        throw createApiError({
+            code: CODES.STREAM_FAILED,
+            message: "响应异常，请重试",
+            status: res.status,
+        });
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf8");
+
+    let buffer = "";
+    let content = "";
+
+    try {
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+
+            // SSE 以空行分隔事件；一次 read 可能拿到多个事件，也可能只拿到半个
+            const parts = buffer.split("\n\n");
+
+            // 最后一段永远可能残缺，留到下一轮再拼
+            buffer = parts.pop() ?? "";
+
+            for (const part of parts) {
+                const lines = part.split("\n");
+
+                const isError = lines.some((l) => l.trim() === "event: error");
+
+                const dataLine = lines.find((l) => l.startsWith("data:"));
+                if (!dataLine) continue;
+
+                const agentStep = lines.find((l) =>
+                    l.startsWith("event: agent_step"),
+                );
+
+                const agentAwaiting = lines.find((l) =>
+                    l.startsWith("event: agent_step_awaiting"),
+                );
+
+                const json = dataLine.slice(5).trim();
+
+                // SSE 结束标志
+                if (json === "[DONE]") {
+                    // return 才能真正结束（break 只跳出 for，while 还在转）
+                    return { content };
+                }
+
+                if (isError) {
+                    // 后端塞进流里的是 { code, message }，不需要兜底猜测
+                    const parsed = safeParse(json);
+                    throw createApiError({
+                        code: parsed?.code ?? CODES.STREAM_FAILED,
+                        message: parsed?.message ?? "生成中断，请重试",
+                    });
+                }
+
+                const parsed = safeParse(json);
+                if (!parsed) {
+                    // 单个 chunk 坏了就跳过，不要让整段回复失败。
+                    // 用 warn 而不是 error：这是可容忍的，不是故障。
+                    console.warn("[stream] 跳过无法解析的数据", json);
+                    continue;
+                }
+
+                if (agentStep) {
+                    onAgent(parsed, false);
+                }
+                if (agentAwaiting) {
+                    onAgent(parsed, true);
+                }
+
+                // 可选链要一路带到底：choices 是空数组时 [0] 是 undefined，
+                // 再用 .delta 就会 TypeError。
+                const delta = parsed.choices?.[0]?.delta?.content;
+                if (delta) {
+                    content += delta;
+                    onDelta?.(delta);
+                }
+            }
+        }
+    } catch (err) {
+        // 已经收窄过的（event: error 那条、用户中断）原样放过
+        if (isApiError(err)) throw err;
+
+        if (err?.name === "AbortError") {
+            const aborted = createApiError({
+                code: CODES.STREAM_ABORTED,
+                message: "已中断生成",
+                cause: err,
+            });
+            // 已经显示出来的那部分文字，交给调用方去对齐本地 state
+            aborted.partial = content;
+            throw aborted;
+        }
+
+        const broken = createApiError({
+            code: CODES.STREAM_FAILED,
+            message: "生成中断，请重试",
+            cause: err,
+        });
+        broken.partial = content;
+        throw broken;
+    } finally {
+        try {
+            await reader.cancel();
+        } catch {}
+    }
+
+    return { content };
 };
+
+function safeParse(text) {
+    try {
+        return JSON.parse(text);
+    } catch {
+        return null;
+    }
+}

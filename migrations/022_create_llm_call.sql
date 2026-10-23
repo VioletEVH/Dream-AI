@@ -1,0 +1,25 @@
+CREATE TABLE llm_call (
+    id                              CHAR(36)                PRIMARY KEY,
+    user_id                         BIGINT                  NOT NULL,
+    session_id                      CHAR(36)                NOT NULL,
+    message_id                      CHAR(36)                NOT NULL,
+    model                           VARCHAR(64)             NOT NULL                    COMMENT'模型价格会变动,必须记录模型',
+    cost                            DECIMAL(16,8)           NULL                        COMMENT'我们自己真实的花费,同时伴随着模型价格,也必须存',
+    version                         VARCHAR(64)             NULL                        COMMENT'版本号,未来的帐和过去对比,用来观测和测试',
+    prompt_tokens                   BIGINT                  NULL,
+    completion_tokens               BIGINT                  NULL,
+    estimated_prompt_tokens         BIGINT                  NULL,
+    estimated_completion_tokens     BIGINT                  NULL,
+    status                          TINYINT                 NOT NULL    DEFAULT 0       COMMENT'0:aborted; 1:success; 2:failed',
+    round                           TINYINT                 NOT NULL    DEFAULT 0       COMMENT '本条消息的第几次模型调用,0起',
+    request_id                      CHAR(36)                NOT NULL,
+    duration_ms                     INT         UNSIGNED    NULL,
+    created_at                      TIMESTAMP               DEFAULT CURRENT_TIMESTAMP,
+    updated_at                      TIMESTAMP               DEFAULT CURRENT_TIMESTAMP   ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id)           REFERENCES user(id)             ON DELETE RESTRICT,
+    FOREIGN KEY (session_id)        REFERENCES sessions_record(id)  ON DELETE RESTRICT,
+    FOREIGN KEY (message_id)        REFERENCES session(id)          ON DELETE RESTRICT,
+    INDEX idx_request(request_id),
+    UNIQUE KEY uk_message_round(message_id,round)
+)

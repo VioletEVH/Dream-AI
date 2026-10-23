@@ -1,6 +1,5 @@
 import { Loader } from "lucide-react";
 import { MessageBubble } from "./MessageBubble.jsx";
-import "../asset/chat.css";
 export function MessageRow({
   msg,
   isLoadingBubbleShowed,
@@ -16,7 +15,7 @@ export function MessageRow({
 
   return (
     <div
-      className={`w-full flex items-center ${isUser ? "justify-end " : "justify-start"}`}
+      className={`flex items-center ${isUser ? "justify-end" : "justify-start"}`}
     >
       <MessageBubble
         content={content}

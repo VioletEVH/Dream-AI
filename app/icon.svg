@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.8 -0.8 25.6 25.6" width="24" height="24" fill="none">
+  <!-- 站点图标：七瓣叶描边，透明底 + 蓝→紫→粉斜向渐变 + 朦胧光晕 + 玻璃高光。
+       形状是 lucide 的 cannabis 路径，**原样照抄没有改一个数**（fill 保持 none，
+       只在描边上做颜色），所以换 lucide 版本时直接对着官方 d 比一下就行。
+
+       ★ viewBox 不是 0 0 24 24：描边外轮廓本身就撑到 0.85~23.15，再加上光晕要
+         往外扩一截，按 0 0 24 24 画会被裁掉。向外放宽 0.8 等于给光晕留边，
+         路径坐标一个没动。
+
+       ★ 同一套参数的栅格版在 favicon.ico / apple-icon.png，脚本见
+         scripts/gen-favicon.py。那边是独立实现（环境里没有 SVG 渲染器），
+         改这里记得同步过去：色标、线宽、渐变角度、两处模糊半径。
+
+       ★ 2026-10-19 调参（和脚本已对齐）：线宽 2.3 → 2.05。
+         这条路径在每个叶瓣处是"出去再回来"的折返，去和回两条描边紧挨着，
+         线宽一大两条就粘成实心叶瓣，叶子从线条画退化成"一朵花"，
+         中心的星形镂空也被填平。光晕和中层同时收紧，理由同上：
+         它们都会帮着把那两条描边糊到一起。
+         换算关系（脚本在 1024 画布上渲染，缩放系数 s≈42.26）：
+             halo blur 0.014×1024px ÷ s ≈ 0.34 viewBox 单位
+             mid  blur 0.0035×1024px ÷ s ≈ 0.09
+             mid  线宽 2.05 × 1.06 ≈ 2.17 -->
+  <defs>
+    <!-- 几何只写一次，各图层用 <use> 引用，stroke 从外层 <g> 继承 -->
+    <path id="lf-body" d="M7 12c-1.5 0-4.5 1.5-5 3 3.5 1.5 6 1 6 1-1.5 1.5-2 3.5-2 5 2.5 0 4.5-1.5 6-3 1.5 1.5 3.5 3 6 3 0-1.5-.5-3.5-2-5 0 0 2.5.5 6-1-.5-1.5-3.5-3-5-3 1.5-1 4-4 4-6-2.5 0-5.5 1.5-7 3 0-2.5-.5-5-2-7-1.5 2-2 4.5-2 7-1.5-1.5-4.5-3-7-3 0 2 2.5 5 4 6"/>
+    <path id="lf-stem" d="M12 22v-4"/>
+
+    <linearGradient id="lf-grad" gradientUnits="userSpaceOnUse"
+                    x1="3.55" y1="17.91" x2="21.05" y2="5.67">
+      <stop offset="0" stop-color="#6282DE"/>
+      <stop offset=".26" stop-color="#8970D7"/>
+      <stop offset=".5" stop-color="#A96FD4"/>
+      <stop offset=".72" stop-color="#D371B4"/>
+      <stop offset="1" stop-color="#FB8B9B"/>
+    </linearGradient>
+
+    <!-- 光晕用的淡色版（朝白混 26%）：原色模糊开在白底上是一团灰影，不是"发光" -->
+    <linearGradient id="lf-grad-soft" gradientUnits="userSpaceOnUse"
+                    x1="3.55" y1="17.91" x2="21.05" y2="5.67">
+      <stop offset="0" stop-color="#8A9EE5"/>
+      <stop offset=".26" stop-color="#A68FDF"/>
+      <stop offset=".5" stop-color="#BE8EDD"/>
+      <stop offset=".72" stop-color="#DD90C6"/>
+      <stop offset="1" stop-color="#FCA5B4"/>
+    </linearGradient>
+
+    <!-- 左上柔白高光。作为**描边颜色**用，所以只会出现在线条上，不会糊住中间的镂空 -->
+    <radialGradient id="lf-gloss" gradientUnits="userSpaceOnUse" cx="6" cy="4.6" r="14">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".35" stop-color="#fff" stop-opacity=".13"/>
+      <stop offset=".7" stop-color="#fff" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 右下一点冷色，让玻璃有厚度。克制，重了会显脏 -->
+    <radialGradient id="lf-shade" gradientUnits="userSpaceOnUse" cx="18.4" cy="19.3" r="9.2">
+      <stop offset="0" stop-color="#5A6BC8" stop-opacity=".16"/>
+      <stop offset=".5" stop-color="#5A6BC8" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#5A6BC8" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- ★ 滤镜区域必须手写放大。默认是 bbox 的 -10%~110%，模糊会在边界上被切掉，
+         切口是一条直边，特别显眼。 -->
+    <filter id="lf-blur" x="-35%" y="-35%" width="170%" height="170%"
+            color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation=".34"/>
+    </filter>
+    <filter id="lf-blur-soft" x="-20%" y="-20%" width="140%" height="140%"
+            color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation=".09"/>
+    </filter>
+  </defs>
+
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 1) 光晕：同一条描边模糊一份垫在下面。
+         ★ 别先把线加粗再模糊。模糊自己就往外扩，线再加粗（试过 ×1.9）会把
+           相邻叶瓣之间的镂空填满，叶子变成一朵发光的花。宁可淡，不要大。 -->
+    <g stroke="url(#lf-grad-soft)" stroke-width="2.05" filter="url(#lf-blur)" opacity=".22">
+      <use href="#lf-body"/>
+      <use href="#lf-stem"/>
+    </g>
+
+    <!-- 2) 朦胧中层：略粗的半透明描边 + 轻模糊。
+         这层才是"水晶 / 玻璃"的来源 —— 线条边缘不是一刀切，而是化开一点。 -->
+    <g stroke="url(#lf-grad)" stroke-width="2.17" filter="url(#lf-blur-soft)" opacity=".18">
+      <use href="#lf-body"/>
+      <use href="#lf-stem"/>
+    </g>
+
+    <!-- 3) 实描边：保证小尺寸下形状还认得出来 -->
+    <g stroke="url(#lf-grad)" stroke-width="2.05">
+      <use href="#lf-body"/>
+      <use href="#lf-stem"/>
+    </g>
+
+    <!-- 4) 玻璃高光 -->
+    <g stroke="url(#lf-gloss)" stroke-width="2.05">
+      <use href="#lf-body"/>
+      <use href="#lf-stem"/>
+    </g>
+
+    <!-- 5) 右下冷色 -->
+    <g stroke="url(#lf-shade)" stroke-width="2.05">
+      <use href="#lf-body"/>
+      <use href="#lf-stem"/>
+    </g>
+  </g>
+</svg>

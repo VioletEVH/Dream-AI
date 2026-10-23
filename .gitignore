@@ -17,8 +17,19 @@
 /.next/
 /out/
 
+# scratch.sql
+scratch.sql
+
 # production
 /build
+
+# 用户上传的附件（见 app/server/lib/fileStorage.js）
+# 不能提交：① 不是源代码，仓库会越滚越大；
+#          ② 一旦有人传了隐私文件，git 历史里永远删不干净。
+/var/
+
+# 用户头像（同理，是运行时产生的用户数据，不是源代码）
+/public/upload/
 
 # misc
 .DS_Store
@@ -32,6 +43,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel

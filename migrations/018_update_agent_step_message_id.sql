@@ -1,0 +1,1 @@
+ALTER TABLE agent_step ADD COLUMN message_id CHAR(36) DEFAULT NULL ;

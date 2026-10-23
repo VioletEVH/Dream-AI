@@ -1,23 +1,35 @@
 export function SidebarRow({
-  id,
-  icon: Icon,
-  text,
-  isSelected,
-  onSelected,
-  classCustome,
+    icon: Icon,
+    text,
+    isSelected,
+    isDisabled = false,
+    onSelected,
+    classCustome = "",
 }) {
-  return (
-    <div
-      onClick={onSelected}
-      className={`
-                  flex w-full justify-start items-center gap-4 px-4 py-1.5 rounded-md cursor-pointer overflow-hidden
-                  transition-all duration-100 ease-linear
-                   active:bg-[black]
-                  ${isSelected ? "bg-[#0d52ff] hover:bg-[#0d52ff]" : "bg-transparent hover:bg-[#0d52ff]"}
-                  ${classCustome}`}
-    >
-      {Icon && <Icon></Icon>}
-      <p className="truncate text-[#F5F7FF]">{text}</p>
-    </div>
-  );
+    return (
+        <div
+            onClick={isDisabled ? undefined : onSelected}
+            aria-disabled={isDisabled || undefined}
+            className={`flex w-full justify-start items-center gap-4 px-4 py-1.5
+                rounded-md overflow-hidden transition-short
+                ${
+                    isDisabled
+                        ? "opacity-40 cursor-not-allowed"
+                        : `cursor-pointer active:bg-raised ${
+                              isSelected
+                                  ? "bg-accent"
+                                  : "bg-transparent hover:bg-accent"
+                          }`
+                }
+                ${classCustome}`}
+        >
+            {Icon && <Icon className="shrink-0" />}
+
+            <p
+                className={`truncate ${isSelected ? "text-on-accent" : "text-fg"}`}
+            >
+                {text}
+            </p>
+        </div>
+    );
 }

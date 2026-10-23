@@ -1,0 +1,1 @@
+ALTER TABLE agent_step ADD COLUMN round TINYINT DEFAULT 1;

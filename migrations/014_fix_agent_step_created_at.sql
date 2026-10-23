@@ -1,0 +1,1 @@
+ALTER TABLE agent_step CHANGE created_ad created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;

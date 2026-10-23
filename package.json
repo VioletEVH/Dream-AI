@@ -1,32 +1,45 @@
 {
-  "name": "ai-chatbot",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "lucide-react": "^1.31.0",
-    "next": "16.2.12",
-    "react": "19.2.4",
-    "react-calendar": "^6.0.1",
-    "react-day-picker": "^10.0.1",
-    "react-dom": "19.2.4",
-    "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@tailwindcss/typography": "^0.5.20",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.12",
-    "tailwindcss": "^4",
-    "typescript": "^5"
-  }
+    "name": "ai-chatbot",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "next dev --turbopack",
+        "build": "next build",
+        "start": "next start",
+        "lint": "eslint",
+        "migrate": "node scripts/migrate.js",
+        "seed": "node scripts/seed.js",
+        "docker": "docker-compose up -d && docker ps",
+        "scratch": "touch scratch.sql"
+    },
+    "dependencies": {
+        "@lobehub/icons": "^6.0.0",
+        "@tavily/core": "^0.7.14",
+        "bcryptjs": "^3.0.3",
+        "cheerio": "^1.2.0",
+        "dotenv": "^17.4.2",
+        "lucide-react": "^1.31.0",
+        "mysql2": "^3.24.3",
+        "next": "16.2.12",
+        "react": "19.2.4",
+        "react-calendar": "^6.0.1",
+        "react-day-picker": "^10.0.1",
+        "react-dom": "19.2.4",
+        "react-markdown": "^10.1.0",
+        "recharts": "^3.10.1",
+        "rehype-highlight": "^7.0.2",
+        "remark-gfm": "^4.0.1"
+    },
+    "devDependencies": {
+        "@tailwindcss/postcss": "^4",
+        "@tailwindcss/typography": "^0.5.20",
+        "@types/node": "^20.19.43",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19",
+        "eslint": "^9",
+        "eslint-config-next": "16.2.12",
+        "tailwindcss": "^4",
+        "typescript": "^5.9.3"
+    }
 }

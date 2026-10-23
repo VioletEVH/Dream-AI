@@ -1,52 +1,58 @@
 "use client";
-import "../../asset/chat.css";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PROVIDERS } from "../../lib/index.js";
-import { ModelBrand, ModelCard } from "../../components/index.js";
-import { Brain, ArrowUp, ArrowDown } from "lucide-react";
+import {
+    ModelBrand,
+    ModelRow,
+    ModelRowHeader,
+} from "../../components/index.js";
+
 export default function ModelsPage() {
-  // ===== 模型厂商 =====
-  const [modelsOrigin, setModelsOrigin] = useState(PROVIDERS[0].id);
+    // ===== 当前选中的厂商 =====
+    const [providerId, setProviderId] = useState(PROVIDERS[0].id);
 
-  // ========== 推导数据 ==========
-  // ===== 模型列表 =====
-  const deferModelsList = PROVIDERS.find((p) => p.id === modelsOrigin);
+    const current = PROVIDERS.find((p) => p.id === providerId) ?? PROVIDERS[0];
 
-  // ========== 事件函数 ==========
-  // ===== 选择厂商 =====
-  const handleSelectOrigin = (id) => {
-    setModelsOrigin(id);
-  };
-  return (
-    <div className="w-full h-full flex flex-col gap-8 pl-[5%] pt-[10%] bg-black">
-      {/* 模型来源厂商 */}
-      <div className="w-full flex justify-start items-center gap-8 ">
-        <h1 className="text-[#F5F7FF] text-2xl">模型来源:</h1>
-        {/* 模型来源标签 */}
-        <div className="flex justify-center items-center gap-6">
-          {PROVIDERS.map((m) => (
-            <div key={m.id} onClick={() => handleSelectOrigin(m.id)}>
-              <ModelBrand
-                name={m.name}
-                className={`${m.id === modelsOrigin && "text-[#0d7eff]! bg-[#181818]! shadow-[0_0_1px_2px_#0d52ff]!"}`}
-              ></ModelBrand>
+    const models = current?.models ?? [];
+
+    return (
+        <div className="w-full h-full overflow-y-auto scrollbar-hide bg-bg text-fg">
+            <div
+                className="w-full max-w-4xl mx-auto px-6 sm:px-8 pt-20 pb-16
+                            flex flex-col gap-6"
+            >
+                {/* ---------------- 页头 ---------------- */}
+                <div className="flex flex-col gap-1.5">
+                    <h1 className="text-2xl">模型广场</h1>
+
+                    <p className="text-sm text-fg-subtle">
+                        输入与输出的数字是每 1000 token 消耗的积分。
+                    </p>
+                </div>
+
+                {/* ---------------- 厂商切换 ---------------- */}
+                <ModelBrand
+                    providers={PROVIDERS}
+                    value={providerId}
+                    onChange={setProviderId}
+                />
+
+                {/* ---------------- 模型列表 ---------------- */}
+                <div className="flex flex-col">
+                    <ModelRowHeader />
+
+                    {models.map((m) => (
+                        <ModelRow key={m.id} model={m} />
+                    ))}
+
+                    {/* 空态 */}
+                    {models.length === 0 && (
+                        <p className="py-10 text-center text-sm text-fg-subtle">
+                            这个厂商暂时没有开放的模型。
+                        </p>
+                    )}
+                </div>
             </div>
-          ))}
         </div>
-      </div>
-
-      {/* 模型列表 */}
-      <div className="flex w-full flex-1 min-h-0 min-w-0 gap-8">
-        {deferModelsList?.models.map((m) => (
-          <ModelCard
-            key={m.id}
-            message={m.message}
-            label={m.label}
-            upLoad="$1"
-            downLoad="$5"
-          ></ModelCard>
-        ))}
-      </div>
-    </div>
-  );
+    );
 }

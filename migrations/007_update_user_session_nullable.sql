@@ -1,0 +1,3 @@
+ALTER TABLE user_session
+    MODIFY user_agent VARCHAR(512) NULL,
+    MODIFY ip VARCHAR(45) NULL

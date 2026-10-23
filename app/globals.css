@@ -1,27 +1,1042 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+    /* ===== 字体 ===== */
+    --font-sans:
+        ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono:
+        ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+        monospace;
+
+    /* ===== 表面 ===== */
+
+    --color-bg: #101010;
+    --color-surface: #141414;
+    --color-surface-2: #181818;
+    --color-surface-3: #202020;
+    --color-raised: #060606;
+    --color-raised-fg: #f5f7ff;
+
+    /* ===== 描边 ===== */
+    --color-line: #242424; /* 常态边框 / 卡片外圈 */
+    --color-line-strong: #343434; /* 悬停、聚焦时加强 */
+
+    /* ===== 文字 =====
+
+  --color-fg: #f5f7ff; /* 正文、标题 */
+    --color-fg-muted: #9a9a9a; /* 次要信息 */
+    --color-fg-subtle: #6e6e6e; /* 时间戳、辅助说明 */
+    --color-fg-faint: #4a4a4a; /* 禁用态、占位符 */
+
+    /* ===== 主色 ===== */
+    --color-accent: #6d4aff;
+    --color-accent-hover: #6d4aff; /* 暗色下"悬停"是变亮，亮色下是变暗 */
+    --color-accent-weak: #3171f2; /* 按钮常态 */
+    --color-accent-soft: #79a6ff; /* 禁用 / 弱化 */
+    --color-on-accent: #f5f7ff; /* 主色之上的文字，必须成对定义 */
+
+    /* ===== 语义色 ===== */
+    --color-success: #51fc73;
+    --color-danger: #ea4343;
+    --color-danger-soft: #2a1414; /* 危险操作的悬停底色 */
+    --color-warning: #fa895c;
+    --color-info: #7cd3ff;
+
+    /* ===== 领域 =====
+     * model     模型名专用色，全站一致 → 用户能靠颜色认出"这是个模型"
+     * mint      计数 / 统计类
+     * token-in  输入 token（收）
+     * token-out 输出 token（支）
+     */
+    --color-model: #d1c1ff;
+    --color-mint: #7fffe1;
+    --color-token-in: #3df68a;
+    --color-token-out: #fa4040;
+
+    /* ===== 图表色 ===== */
+    --color-chart-1: #0d7eff;
+    --color-chart-2: #51fc73;
+    --color-chart-3: #d1c1ff;
+    --color-chart-4: #fa895c;
+    --color-chart-5: #7fffe1;
+
+    /* ===== 代码块表面 =====
+     *   code-bg   代码正文底
+     *   code-fg   代码默认字色（没被高亮命中的那些字符）
+     *   code-bar  顶部标题栏（语言名 + 按钮）
+     *   code-line 外圈和标题栏下方的分隔线
+     */
+    --color-code-bg: #101010;
+    --color-code-fg: #e4e2f0;
+    --color-code-bar: #141414;
+    --color-code-line: #242424;
+
+    /* ===== 语法高亮 ===== */
+
+    --color-syn-keyword: #c9a9ff; /* if / return / const / def */
+    --color-syn-string: #8ce8c0; /* "文本" 和模板字符串 */
+    --color-syn-number: #ffb787; /* 数字、true/false/null */
+    --color-syn-comment: #6a6782; /* 注释，刻意压到最低对比 */
+    --color-syn-func: #8ab6ff; /* 函数名、方法名 */
+    --color-syn-type: #ffd98a; /* 类名、类型名 */
+    --color-syn-tag: #ff9ebb; /* HTML/JSX 标签名 */
+    --color-syn-attr: #ffcf7a; /* 属性名、对象键 */
+    --color-syn-meta: #7fe8e8; /* import / #include / 装饰器 / 正则 */
+    --color-syn-punct: #8e8aa8; /* 括号、分号、逗号 */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ============================================================================
+ * 亮色主题
+ * ============================================================================
+*/
+[data-theme="light"] {
+    --color-bg: #f4f5f8;
+    --color-surface: #ffffff;
+    --color-surface-2: #f0f1f5;
+    --color-surface-3: #e6e8ee;
+    --color-raised: #15171c;
+    --color-raised-fg: #f5f7ff;
+
+    --color-line: #e2e4ea;
+    --color-line-strong: #c3c7d2;
+
+    --color-fg: #15171c;
+    --color-fg-muted: #5a5f6e;
+    --color-fg-subtle: #767c8b;
+    --color-fg-faint: #a8adb9;
+
+    --color-accent: #6d4aff;
+    --color-accent-hover: #6d4aff; /*  亮色下悬停要变【暗】才有反馈 */
+    --color-accent-weak: #3171f2;
+    --color-accent-soft: #b9cdff;
+    --color-on-accent: #ffffff;
+
+    --color-success: #0f9d58;
+    --color-danger: #d93025;
+    --color-danger-soft: #fdecea;
+    --color-warning: #c2410c;
+    --color-info: #0284c7;
+
+    --color-model: #6d4aff;
+    --color-mint: #0d9488;
+    --color-token-in: #0f9d58;
+    --color-token-out: #d93025;
+
+    --color-chart-1: #6d4aff;
+    --color-chart-2: #0f9d58;
+    --color-chart-3: #6d4aff;
+    --color-chart-4: #c2410c;
+    --color-chart-5: #0d9488;
+
+    /* ===== 代码块表面（亮色）===== */
+    --color-code-bg: #fbfaff;
+    --color-code-fg: #2a2640;
+    --color-code-bar: #f1eefc;
+    --color-code-line: #e3dff5;
+
+    /* ===== 语法高亮（亮色）===== */
+    --color-syn-keyword: #7a2fd0;
+    --color-syn-string: #0d7a5f;
+    --color-syn-number: #b1540a;
+    --color-syn-comment: #8a86a0;
+    --color-syn-func: #1f5fd8;
+    --color-syn-type: #8a5a00;
+    --color-syn-tag: #c42a6b;
+    --color-syn-attr: #9a5b00;
+    --color-syn-meta: #0b6e86;
+    --color-syn-punct: #6e6a85;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* 显式样式类型，便于更多样式扩展 */
+[data-theme="dark"] {
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ============================================================================
+ * 主题相关的变体
+ * ============================================================================
+ */
+@custom-variant light (&:where([data-theme="light"] *, [data-theme="light"]));
+
+/* ============================================================================
+ * 基础层
+ * ============================================================================ */
+@layer base {
+    html {
+        /* 让浏览器原生控件（滚动条、输入框、表单）跟随主题 */
+        color-scheme: dark;
+    }
+
+    html[data-theme="light"] {
+        color-scheme: light;
+    }
+
+    body {
+        background-color: var(--color-bg);
+        color: var(--color-fg);
+        font-family: var(--font-sans);
+
+        /* 主题切换时整页过渡 */
+        transition:
+            background-color 0.2s ease,
+            color 0.2s ease;
+    }
+
+    /* 全局聚焦环 */
+    :focus-visible {
+        outline: 2px solid var(--color-accent-hover);
+        outline-offset: 2px;
+    }
+}
+
+/* ============================================================================
+ * 自定义工具类
+ * ============================================================================
+ */
+@utility flex-center {
+    @apply flex justify-center items-center;
+}
+
+@utility transition-short {
+    @apply transition-all duration-100 ease-linear;
+}
+
+@utility transition-default {
+    @apply transition-all duration-300 ease-linear;
+}
+
+/* 卡片外圈 */
+@utility card-ring {
+    box-shadow: 0 0 0 2px var(--color-line);
+}
+
+@utility card-ring-strong {
+    box-shadow: 0 0 0 2px var(--color-line-strong);
+}
+
+@utility scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@utility auth-hover {
+    @apply py-2 px-4 rounded-lg cursor-pointer text-fg;
+    &:hover {
+        background-color: var(--color-accent);
+        color: var(--color-on-accent);
+    }
+    &:active {
+        @apply scale-90;
+    }
+}
+
+/* ============================================================================
+ * 浮层面板 —— 厂商选择
+ * ============================================================================
+ */
+@utility float-panel {
+    background: var(--color-surface);
+    box-shadow:
+        0 0 0 1px var(--color-line-strong),
+        0 16px 40px -16px color-mix(in oklab, #000 45%, transparent);
+}
+
+/* 选中行左侧竖条 */
+@utility row-marker {
+    &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        translate: 0 -50%;
+        width: 2px;
+        height: 1.25rem;
+        border-radius: 9999px;
+        background: var(--color-accent);
+    }
+}
+
+@utility primary-input {
+    @apply w-64 h-8 pl-2 py-0.5 border-none outline-none rounded-sm bg-surface-2 text-fg;
+    box-shadow: 0 0 0 1px var(--color-line-strong);
+}
+
+@utility primary-label {
+    @apply w-12 lg:w-16 h-8 flex justify-center items-center text-fg-muted;
+}
+
+@utility notice-option {
+    @apply w-5 cursor-pointer duration-100 hover:scale-125;
+}
+
+/* ============================================================================
+ * Markdown（react-markdown + @tailwindcss/typography）
+ * ============================================================================
+*/
+
+.prose.markdown-body {
+    /* ===== 1. 把 typography 的调色板接到语义令牌上 ===== */
+    --tw-prose-body: var(--color-fg);
+    --tw-prose-headings: var(--color-fg);
+    --tw-prose-lead: var(--color-fg-muted);
+    --tw-prose-links: var(--color-model);
+    --tw-prose-bold: var(--color-fg);
+    --tw-prose-counters: var(--color-fg-subtle);
+    --tw-prose-bullets: var(--color-fg-faint);
+    --tw-prose-hr: var(--color-line);
+    --tw-prose-quotes: var(--color-fg-muted);
+    --tw-prose-quote-borders: var(--color-line);
+    --tw-prose-captions: var(--color-fg-subtle);
+    --tw-prose-code: var(--color-fg);
+    --tw-prose-pre-code: var(--color-code-fg);
+    --tw-prose-pre-bg: var(--color-code-bg);
+    --tw-prose-th-borders: var(--color-line-strong);
+    --tw-prose-td-borders: var(--color-line);
+
+    --tw-prose-kbd: var(--color-fg);
+    --tw-prose-kbd-shadows: var(--color-line-strong);
+
+    /* ===== 2. 正文基准 ===== */
+    font-size: inherit;
+    line-height: 1.7;
+    letter-spacing: 0.01em;
+    color: var(--tw-prose-body);
+
+    overflow-wrap: break-word;
+}
+
+/* 调整气泡自带 padding*/
+.markdown-body > :first-child {
+    margin-top: 0;
+}
+.markdown-body > :last-child {
+    margin-bottom: 0;
+}
+
+/* ===== 标题 ===== */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+    color: var(--tw-prose-headings);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+.markdown-body h1 {
+    font-size: 1.5em;
+    line-height: 1.4;
+    margin: 1.5em 0 0.5em;
+}
+.markdown-body h2 {
+    font-size: 1.3em;
+    line-height: 1.45;
+    margin: 1.45em 0 0.5em;
+}
+
+.markdown-body h3 {
+    font-size: 1.15em;
+    line-height: 1.5;
+    margin: 1.35em 0 0.4em;
+}
+.markdown-body h4 {
+    font-size: 1.05em;
+    line-height: 1.55;
+    margin: 1.2em 0 0.35em;
+}
+.markdown-body h5,
+.markdown-body h6 {
+    font-size: 1em;
+    line-height: 1.6;
+    color: var(--color-fg-muted);
+    margin: 1.1em 0 0.35em;
+}
+
+/* ★ 两个标题贴在一起时，收掉下面那个的上边距。*/
+.markdown-body :is(h1, h2, h3, h4, h5, h6) + :is(h1, h2, h3, h4, h5, h6) {
+    margin-top: 0.5em;
+}
+
+/* ===== 段落 ===== */
+.markdown-body p {
+    margin: 0.8em 0;
+    /* pretty 避免末行只剩一个字（孤字），浏览器会自己回调前几行 */
+    text-wrap: pretty;
+}
+
+/* ===== 列表 ===== */
+.markdown-body ul,
+.markdown-body ol {
+    margin: 0.8em 0;
+    padding-left: 1.3em;
+}
+.markdown-body li {
+    margin: 0.2em 0;
+
+    padding-left: 0.15em;
+}
+
+.markdown-body li > p {
+    margin: 0.2em 0;
+}
+/* 嵌套列表不需要再撑开一圈外边距，否则三层嵌套会散成一片 */
+.markdown-body li > ul,
+.markdown-body li > ol {
+    margin: 0.2em 0;
+}
+.markdown-body ul > li::marker {
+    color: var(--color-fg-subtle);
+}
+.markdown-body ol > li::marker {
+    color: var(--color-fg-subtle);
+    /* tabular-nums 让 9. 和 10. 的数字宽度一致，序号列才是齐的 */
+    font-variant-numeric: tabular-nums;
+}
+
+.markdown-body ul ul {
+    list-style-type: circle;
+}
+.markdown-body ul ul ul {
+    list-style-type: square;
+}
+
+.markdown-body ul ul > li::marker {
+    color: var(--color-fg-faint);
+}
+
+.markdown-body li:has(> input[type="checkbox"]),
+.markdown-body li:has(> p > input[type="checkbox"]) {
+    list-style: none;
+    margin-left: -1.4em;
+    padding-left: 1.4em;
+}
+.markdown-body input[type="checkbox"] {
+    margin-right: 0.5em;
+
+    accent-color: var(--color-accent);
+    vertical-align: baseline;
+}
+
+/* ===== 行内代码 ===== */
+.markdown-body :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: 0.3rem;
+    background: var(--color-surface-3);
+    color: var(--tw-prose-code);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    font-weight: 500;
+    white-space: break-spaces;
+}
+.markdown-body code::before,
+.markdown-body code::after {
+    content: none;
+}
+
+/* ============================================================================
+ * 代码块
+ * ============================================================================
+ */
+.code-block {
+    margin: 0.9em 0;
+    border-radius: 0.625rem;
+    border: 1px solid var(--color-code-line);
+    background: var(--color-code-bg);
+    overflow: hidden;
+    box-shadow: 0 1px 2px
+        color-mix(in oklab, var(--color-model) 8%, transparent);
+}
+
+/* ===== 代码块标题栏 ===== */
+.code-block-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.3rem 0.5rem 0.3rem 0.85rem;
+    background: var(--color-code-bar);
+    border-bottom: 1px solid var(--color-code-line);
+
+    letter-spacing: 0;
+}
+
+/* 语言名 */
+.code-block-lang {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem; /* 11px */
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-fg-subtle);
+    user-select: none;
+}
+
+.code-block-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+}
+
+/* 标题栏上的按钮 */
+.code-block-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.375rem;
+    color: var(--color-fg-subtle);
+    cursor: pointer;
+    transition:
+        color 0.15s ease,
+        background-color 0.15s ease;
+}
+.code-block-btn:hover {
+    color: var(--color-fg);
+    background: color-mix(in oklab, var(--color-model) 14%, transparent);
+}
+
+.code-block-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+}
+/* 复制成功时图标变绿 */
+.code-block-btn[data-done="true"] {
+    color: var(--color-success);
+}
+/* 软换行开启时按钮保持高亮 */
+.code-block-btn[aria-pressed="true"] {
+    color: var(--color-model);
+    background: color-mix(in oklab, var(--color-model) 16%, transparent);
+}
+
+/* ===== pre：变成纯文字容器 ===== */
+.markdown-body pre {
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--tw-prose-pre-code);
+    font-family: var(--font-mono);
+
+    letter-spacing: 0;
+
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    tab-size: 4;
+
+    overflow-x: auto;
+}
+
+.markdown-body pre code {
+    display: block;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    white-space: pre;
+    min-width: fit-content;
+}
+
+/* ===== 软换行 =====*/
+.markdown-body pre[data-wrap="true"] {
+    overflow-x: hidden;
+}
+.markdown-body pre[data-wrap="true"] code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+/* 代码块自己的滚动条 */
+.markdown-body pre::-webkit-scrollbar {
+    height: 8px;
+}
+.markdown-body pre::-webkit-scrollbar-track {
+    background: transparent;
+}
+.markdown-body pre::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--color-syn-punct) 45%, transparent);
+    border-radius: 999px;
+}
+.markdown-body pre::-webkit-scrollbar-thumb:hover {
+    background: var(--color-syn-punct);
+}
+
+/* ============================================================================
+ * 语法高亮
+ * ============================================================================
+ */
+
+/* 没被任何 scope 命中的字符用默认色（标识符、空格、等号右边的普通内容） */
+.markdown-body .hljs {
+    color: var(--color-code-fg);
+    background: none;
+}
+
+/* 关键字、运算符、标点 */
+.markdown-body .hljs-keyword,
+.markdown-body .hljs-selector-tag,
+.markdown-body .hljs-literal,
+.markdown-body .hljs-section,
+.markdown-body .hljs-doctag,
+.markdown-body .hljs-variable.language_ {
+    color: var(--color-syn-keyword);
+}
+.markdown-body .hljs-operator,
+.markdown-body .hljs-punctuation {
+    color: var(--color-syn-punct);
+}
+
+/* 字符串、正则、转义 */
+.markdown-body .hljs-string,
+.markdown-body .hljs-char.escape_,
+.markdown-body .hljs-quote,
+.markdown-body .hljs-template-tag {
+    color: var(--color-syn-string);
+}
+
+/* 数字、布尔、常量 */
+.markdown-body .hljs-number,
+.markdown-body .hljs-variable.constant_,
+.markdown-body .hljs-symbol,
+.markdown-body .hljs-bullet {
+    color: var(--color-syn-number);
+}
+
+/* 注释。italic 在这里是**唯一一处**用斜体的地方：
+ * 注释通常是西文（或中文但不需要逐字读），斜体正好表达"这不是代码"。 */
+.markdown-body .hljs-comment {
+    color: #747474;
+}
+
+/* 函数名、方法名 */
+.markdown-body .hljs-title,
+.markdown-body .hljs-title.function_,
+.markdown-body .hljs-title.function_.invoke_,
+.markdown-body .hljs-selector-id,
+.markdown-body .hljs-selector-pseudo {
+    color: var(--color-syn-func);
+}
+
+/* 类名、类型名、内置对象 */
+.markdown-body .hljs-title.class_,
+.markdown-body .hljs-title.class_.inherited_,
+.markdown-body .hljs-type,
+.markdown-body .hljs-built_in,
+.markdown-body .hljs-class .hljs-title,
+.markdown-body .hljs-selector-class {
+    color: var(--color-syn-type);
+}
+
+/* 标签名（HTML / JSX / Vue） */
+.markdown-body .hljs-name,
+.markdown-body .hljs-tag {
+    color: var(--color-syn-tag);
+}
+
+/* 属性名、对象键、参数 */
+.markdown-body .hljs-attr,
+.markdown-body .hljs-attribute,
+.markdown-body .hljs-property,
+.markdown-body .hljs-selector-attr,
+.markdown-body .hljs-variable,
+.markdown-body .hljs-template-variable {
+    color: var(--color-syn-attr);
+}
+/* params 刻意用默认色：函数签名里参数已经被括号框住了，
+ * 再染色会让那一行变成四五种颜色。 */
+.markdown-body .hljs-params {
+    color: inherit;
+}
+
+/* 元信息：import / #include / 装饰器 / shebang / 正则 */
+.markdown-body .hljs-meta,
+.markdown-body .hljs-meta .hljs-keyword,
+.markdown-body .hljs-meta .hljs-string,
+.markdown-body .hljs-regexp,
+.markdown-body .hljs-link,
+.markdown-body .hljs-formula {
+    color: var(--color-syn-meta);
+}
+
+/* diff 代码块的增删行。这两个是**唯一需要底色**的 scope ——
+ * 一整行的增删，只改字色看不出"这是一整行"。 */
+.markdown-body .hljs-addition {
+    background: color-mix(in oklab, var(--color-success) 14%, transparent);
+    display: inline-block;
+    width: 100%;
+}
+.markdown-body .hljs-deletion {
+    color: var(--color-danger);
+    background: color-mix(in oklab, var(--color-danger) 14%, transparent);
+    display: inline-block;
+    width: 100%;
+}
+
+.markdown-body .hljs-subst {
+    color: var(--color-code-fg);
+}
+
+/* Markdown 代码块里嵌 Markdown 时会用到（```markdown 的行内代码） */
+.markdown-body .hljs-code {
+    color: var(--color-syn-string);
+}
+.markdown-body .hljs-emphasis {
+    font-style: italic;
+}
+.markdown-body .hljs-strong {
+    font-weight: 600;
+}
+
+/* ===== 引用块 =====
+ */
+.markdown-body blockquote {
+    margin: 1em 0;
+    padding: 0.1em 0 0.1em 0.9em;
+    border: 0;
+    border-left: 2px solid var(--color-fg-faint);
+    border-radius: 0;
+    background: none;
+    color: var(--tw-prose-quotes);
+    font-style: normal;
+    font-weight: inherit;
+}
+/* 去掉插件给引用块里的第一个段落加上成对的弯引号 */
+.markdown-body blockquote p::before,
+.markdown-body blockquote p::after {
+    content: none;
+}
+/* 引用块内部第一/最后一段也要去掉外边距， */
+.markdown-body blockquote > :first-child {
+    margin-top: 0;
+}
+.markdown-body blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+/* ===== 表格 ===== */
+.markdown-body table {
+    margin: 0.9em 0;
+    width: 100%;
+    border-collapse: collapse;
+
+    font-size: 0.9em;
+    line-height: 1.55;
+}
+
+.markdown-body thead {
+    background: none;
+    border-bottom: 1px solid var(--color-fg-faint);
+}
+.markdown-body tbody tr {
+    border-bottom: 1px solid var(--color-line-strong);
+}
+
+.markdown-body tbody tr:last-child {
+    border-bottom: 0;
+}
+
+.markdown-body th {
+    padding: 0.45em 0.8em;
+    text-align: left;
+    font-weight: 600;
+    color: var(--tw-prose-headings);
+    vertical-align: bottom;
+}
+.markdown-body td {
+    padding: 0.4em 0.8em;
+    vertical-align: baseline;
+}
+.markdown-body th:first-child,
+.markdown-body td:first-child {
+    padding-left: 0;
+}
+.markdown-body th:last-child,
+.markdown-body td:last-child {
+    padding-right: 0;
+}
+
+.markdown-body hr {
+    height: 1px;
+    border: 0;
+    margin: 1.6em 0;
+    /* 整条通宽的线比表格里的短线容易看见，所以可以比表头线淡一档 */
+    background: var(--color-line-strong);
+}
+
+/* ===== 链接 ===== */
+.markdown-body a {
+    color: var(--tw-prose-links);
+    font-weight: 500;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(
+        in oklab,
+        var(--tw-prose-links) 40%,
+        transparent
+    );
+    text-underline-offset: 3px;
+    transition:
+        color 0.15s ease,
+        text-decoration-color 0.15s ease;
+}
+.markdown-body a:hover {
+    color: var(--color-model);
+    text-decoration-color: currentColor;
+}
+
+/* ===== 强调 ===== */
+.markdown-body strong {
+    color: var(--tw-prose-bold);
+    font-weight: 650;
+}
+
+.markdown-body em {
+    font-style: italic;
+    letter-spacing: 0.03em;
+}
+
+/* ===== 其它 ===== */
+.markdown-body img {
+    margin: 1em 0;
+    border-radius: 0.75rem;
+    max-width: 100%;
+    height: auto;
+}
+.markdown-body del {
+    color: var(--color-fg-subtle);
+    text-decoration-color: var(--color-fg-faint);
+}
+/* 上下标：Markdown 语法产不出，但 GFM 的脚注会用到 sup */
+.markdown-body sup,
+.markdown-body sub {
+    font-size: 0.75em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+}
+.markdown-body sup {
+    top: -0.5em;
+}
+.markdown-body sub {
+    bottom: -0.25em;
+}
+
+/*  选中色 */
+.markdown-body ::selection {
+    background: color-mix(in oklab, var(--color-model) 25%, transparent);
+    color: var(--color-fg);
+}
+
+/* ============================================================================
+ * 亮色主题下的 Markdown 微调
+ * ============================================================================
+ */
+
+/* ============================================================================
+ * 动画
+ * ============================================================================ */
+@keyframes response-loading {
+    from {
+        transform: rotate(0);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ============================================================================
+ * 弹层（Modal / ConfirmDialog）
+ * ============================================================================
+ */
+
+/* 面板质感。
+
+ */
+@utility dialog-panel {
+    background: var(--color-surface);
+    box-shadow:
+        0 0 0 1px var(--color-line),
+        0 24px 64px -20px color-mix(in oklab, #000 55%, transparent),
+        0 2px 8px -4px color-mix(in oklab, #000 30%, transparent);
+}
+
+/* dialog顶边那道状态线的扫动 */
+@keyframes dialog-sweep {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(300%);
+    }
+}
+
+@utility dialog-sweep {
+    animation: dialog-sweep 1.15s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* 结果态：线从左侧铺满，像"结论落定"。
+ * ★ 用 scaleX 而不是 width：transform 走合成层，不触发布局重算。
+ *   配合元素上的 origin-left，才是从左往右长；默认 origin 是中心，
+ *   那样会变成"从中间向两边张开"，方向感完全不同。 */
+@keyframes dialog-settle {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@utility dialog-settle {
+    animation: dialog-settle 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dialog-settle {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dialog-sweep {
+        animation: none;
+        width: 100%;
+        opacity: 0.5;
+    }
+}
+/* ============================================================================
+ * agent 提示图标的脉动效果
+ * ============================================================================
+ */
+@keyframes agent-halo {
+    0% {
+        opacity: 0.35;
+        transform: scale(0.85);
+    }
+    100% {
+        opacity: 0.9;
+        transform: scale(1.25);
+    }
+}
+
+@keyframes agent-core {
+    0% {
+        color: var(--color-accent-soft, var(--color-accent));
+        transform: scale(0.96);
+    }
+    100% {
+        color: var(--color-accent, currentColor);
+        transform: scale(1.04);
+    }
+}
+
+.agent-notice {
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+}
+
+.agent-notice::before {
+    content: "";
+    position: absolute;
+    inset: -45%;
+    border-radius: 9999px;
+    background: radial-gradient(
+        circle at center,
+        color-mix(in oklab, var(--color-accent) 85%, transparent) 0%,
+        color-mix(in oklab, var(--color-accent) 45%, transparent) 45%,
+        transparent 72%
+    );
+    filter: blur(7px);
+    z-index: -1;
+    pointer-events: none;
+    animation: agent-halo 3.2s ease-in-out infinite alternate;
+    will-change: opacity, transform;
+}
+
+.agent-notice > svg {
+    position: relative;
+    animation: agent-core 2.6s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .agent-notice::before,
+    .agent-notice > svg {
+        animation: none;
+    }
+    .agent-notice::before {
+        opacity: 0.6;
+    }
+}
+.response-loading {
+    animation: response-loading 3s infinite linear;
+}
+
+.loading-spin {
+    animation: response-loading 0.75s linear infinite;
+}
+
+.pie-label {
+    animation: fadeIn 0.3s ease-out;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+.brand_fade {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(0.9);
+}
+
+/* ===== LoadingOverlay 用到的几个状态类 ===== */
+
+.loading-enter {
+    transition: all 0.3s ease;
+    opacity: 0;
+    transform: scale(0);
+}
+.loading-fadein {
+    opacity: 1;
+    transform: scale(1);
+}
+.loading-loading-message {
+    color: var(--color-fg);
+}
+.loading-success-message {
+    color: var(--color-success);
+}
+.loading-failed-message {
+    color: var(--color-danger);
+}
+.loading-click-no {
+    background-color: var(--color-accent-soft);
+    pointer-events: none;
 }

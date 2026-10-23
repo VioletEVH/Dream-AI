@@ -1,10 +1,16 @@
-"use client";
-import { ChatProvider } from "../context/index.js";
+import { ChatProvider, ThemeProvider } from "../context/index.js";
 import { MainLayoutShell } from "../components/index.js";
-export default function MainLayout({ children }) {
-  return (
-    <ChatProvider>
-      <MainLayoutShell>{children}</MainLayoutShell>
-    </ChatProvider>
-  );
+import { getCurrentUser } from "../server/lib/index.js";
+
+export default async function MainLayout({ children }) {
+    // 从cookie取出用户信息
+    const user = await getCurrentUser();
+
+    return (
+        <ThemeProvider>
+            <ChatProvider>
+                <MainLayoutShell user={user}>{children}</MainLayoutShell>
+            </ChatProvider>
+        </ThemeProvider>
+    );
 }

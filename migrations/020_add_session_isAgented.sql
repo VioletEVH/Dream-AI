@@ -1,0 +1,1 @@
+ALTER TABLE agent_step ADD COLUMN isAgented TINYINT DEFAULT 0;
