@@ -2,6 +2,55 @@
 
 接入多家厂商模型的对话平台。除了对话本身，还有一套完整的用户、会话、按 token 计费的积分体系，以及需要用户逐步确认的 Agent 工具调用。
 
+## 截图
+
+### 对话与渲染
+
+| 首屏 | 普通对话 |
+| --- | --- |
+| ![首屏](screenshots/normal.png) | ![普通对话](screenshots/origin.png) |
+
+| 代码高亮 | 表格 |
+| --- | --- |
+| ![代码高亮](screenshots/code.png) | ![表格](screenshots/table.png) |
+
+### 多模态
+
+| 上传图片 | 识别结果 |
+| --- | --- |
+| ![上传图片](screenshots/multi-modal.png) | ![识别结果](screenshots/multi-modal-result.png) |
+
+### Agent
+
+| 工具调用过程 | 调用前请求确认 |
+| --- | --- |
+| ![Agent 过程](screenshots/agent-start.png) | ![Agent 确认](screenshots/agent-confirm.png) |
+
+### 模型与计费
+
+| 模型广场 | 模型切换 |
+| --- | --- |
+| ![模型广场](screenshots/models-plaza.png) | ![模型切换](screenshots/models-select.png) |
+
+| 积分总览 | 消费明细 |
+| --- | --- |
+| ![积分总览](screenshots/score-detail-1.png) | ![消费明细](screenshots/score-detail-2.png) |
+
+### 移动端
+
+| 对话 | 账户菜单 |
+| --- | --- |
+| ![移动端对话](screenshots/mobile-chat.png) | ![移动端账户](screenshots/mobile-account.png) |
+
+<details>
+<summary>其他截图</summary>
+
+| 厂商切换 | 历史对话 |
+| --- | --- |
+| ![厂商切换](screenshots/upstream-select.png) | ![历史对话](screenshots/history.png) |
+
+</details>
+
 ## 技术栈
 
 ### 前端
@@ -32,24 +81,6 @@
 - Agent 模式：联网搜索、网页抓取，调用工具前需要用户确认
 - 亮暗主题切换、移动端 PWA 安装
 
-## 截图
-
-| Agent 调用工具前请求确认 | 工具执行结果 |
-| --- | --- |
-| ![Agent 确认](screenshots/agent-confirm.png) | ![工具结果](screenshots/agent-weather-result.png) |
-
-| 模型广场 | 多模型切换 |
-| --- | --- |
-| ![模型广场](screenshots/models-plaza.png) | ![模型切换](screenshots/model-switch.png) |
-
-| 积分明细 | 会话历史 |
-| --- | --- |
-| ![积分明细](screenshots/score-detail.png) | ![历史会话](screenshots/history-sessions.png) |
-
-| 移动端对话 | 移动端账户菜单 |
-| --- | --- |
-| ![移动端对话](screenshots/mobile-chat.png) | ![移动端账户](screenshots/mobile-account.png) |
-
 ## 设计说明
 
 ### 1. 流式中断的落库时机
@@ -74,7 +105,7 @@ Agent 模式天然是多次调用，不能拿最后一次的 prompt_tokens 当�
 
 登出用软删除而不是删行，这样账号被盗之后还能查到攻击者的登录时间和被踢时刻。代价是每一次相关查询都必须带上"未撤销"这个条件值，漏写一次登出就失效了。
 
-鉴权在每个路由和sql里都涉及
+鉴权在每个路由和 sql 里都涉及。
 
 ### 4. Agent 工具调用
 
@@ -103,7 +134,7 @@ Agent 模式天然是多次调用，不能拿最后一次的 prompt_tokens 当�
 | `agent_step`                  | Agent 的每一步，包括等待确认的中间状态         |
 | `attachment`                  | 附件，指向为空表示草稿                         |
 
-两张台账（`score_log`、`llm_call`）对消息和会话用的是普通列而不是外键。用户删对话是合法操作，外键设级联会把消费记录一起抹掉，设限制则直接导致消息删不掉——台账必须比它记录的业务行活得久，所以可以存在孤儿行，同时保存模型名、花费和时间，因为版本号，模型计费等都会动态改变，在此处留下真实的数据，便于未来对账。
+两张台账（`score_log`、`llm_call`）对消息和会话用的是普通列而不是外键。用户删对话是合法操作，外键设级联会把消费记录一起抹掉，设限制则直接导致消息删不掉——台账必须比它记录的业务行活得久，所以可以存在孤儿行，同时保存模型名、花费和时间，因为版本号、模型计费等都会动态改变，在此处留下真实的数据，便于未来对账。
 
 ## 目录结构
 
@@ -123,7 +154,7 @@ scripts/           migrate / seed
 
 ## 本地运行
 
-需要 Node.js 和 Docker（Mysql镜像）。
+需要 Node.js 和 Docker（MySQL 镜像）。
 
 ```bash
 # 1. 起数据库
@@ -159,14 +190,14 @@ ALLOW_REGISTER=       # 关掉注册入口
 NEXT_PUBLIC_SITE_URL=
 ```
 
-数据库地址统一用 `127.0.0.1` 。
+数据库地址统一用 `127.0.0.1`。
 
 ## 还没做的部分
 
-- 支付没有接入，充值页只预留了一个对扩展点
+- 支付没有接入，充值页只预留了一个扩展点
 - Agent 只有两个工具，没有计划和反思环节
 - 长会话的历史消息是全量渲染，消息多了首屏会慢，没做虚拟列表
 - 附件的孤儿文件清理只写了 SQL，没有定时任务
-- 缓存命中，上下文压缩，多模态图片分辨率建模
-- 没有国内备案https，只通过cloudflare代理部署到公网，响应较慢，正在进行测试优化
+- 缓存命中、上下文压缩、多模态图片分辨率建模
+- 没有国内备案 https，只通过 cloudflare 代理部署到公网，响应较慢，正在进行测试优化
 - 不同厂商的适配器，仍旧存在安全问题
