@@ -1,4 +1,4 @@
-# AI 对话 / Agent 平台
+# Dream AI 多模型对话 / Agent 平台
 
 接入多家厂商模型的对话平台。除了对话本身，还有一套完整的用户、会话、按 token 计费的积分体系，以及需要用户逐步确认的 Agent 工具调用。
 
@@ -31,6 +31,24 @@
 - 按 token 计费的积分扣减，包含流水和明细两种账单
 - Agent 模式：联网搜索、网页抓取，调用工具前需要用户确认
 - 亮暗主题切换、移动端 PWA 安装
+
+## 截图
+
+| Agent 调用工具前请求确认 | 工具执行结果 |
+| --- | --- |
+| ![Agent 确认](screenshots/agent-confirm.png) | ![工具结果](screenshots/agent-weather-result.png) |
+
+| 模型广场 | 多模型切换 |
+| --- | --- |
+| ![模型广场](screenshots/models-plaza.png) | ![模型切换](screenshots/model-switch.png) |
+
+| 积分明细 | 会话历史 |
+| --- | --- |
+| ![积分明细](screenshots/score-detail.png) | ![历史会话](screenshots/history-sessions.png) |
+
+| 移动端对话 | 移动端账户菜单 |
+| --- | --- |
+| ![移动端对话](screenshots/mobile-chat.png) | ![移动端账户](screenshots/mobile-account.png) |
 
 ## 设计说明
 
