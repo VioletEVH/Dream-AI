@@ -19,7 +19,9 @@ export async function POST() {
         const cookieStore = await cookies();
         cookieStore.delete({ name: "sid", path: "/" });
 
-        return success(200, "已注销账户");
+        return success(200, "已注销账户", null, {
+            "Cache-Control": "no-store",
+        });
     } catch (err) {
         logger.error(err);
         return fail(500, "SERVER_ERROR", "服务器内部错误");

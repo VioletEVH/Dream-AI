@@ -1,7 +1,7 @@
 import { CODES } from "../../shared/index.js";
 const LAST_RESORT_MESSAGE = "操作失败，请重试";
 
-export const fail = (status = 500, code, message) => {
+export const fail = (status = 500, code, message, headersConfig = {}) => {
     // 兜底：code 和 message 都不允许是空的。
     // 空 code 会让前端的 switch 全部落空，空 message 会让弹窗显示一片空白。
     return Response.json(
@@ -10,12 +10,18 @@ export const fail = (status = 500, code, message) => {
             code: code || CODES.SERVER_ERROR,
             message: message || LAST_RESORT_MESSAGE,
         },
-        { status },
+        { status, headers: { "Cache-Control": "no-store", ...headersConfig } },
     );
 };
 
-export const success = (status = 200, message = "", data = null) => {
-    return Response.json({ success: true, message, data }, { status });
+export const success = (status = 200, message = "", data = null, headers) => {
+    return Response.json(
+        { success: true, message, data },
+        {
+            status,
+            headers,
+        },
+    );
 };
 
 export const failFrom = (e) => fail(e?.status ?? 500, e?.code, e?.message);

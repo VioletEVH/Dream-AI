@@ -102,10 +102,15 @@ export async function POST(req) {
 
             await conn.commit();
 
-            return success(200, "注册成功", {
-                id: user.insertId,
-                nickname: userName,
-            });
+            return success(
+                200,
+                "注册成功",
+                {
+                    id: user.insertId,
+                    nickname: userName,
+                },
+                { "Cache-Control": "no-store" },
+            );
         } catch (err) {
             await conn.rollback();
 

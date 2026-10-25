@@ -91,16 +91,21 @@ export async function POST(req) {
         const cookieStore = await cookies();
         cookieStore.set("sid", raw, {
             httpOnly: true,
-            sameSite: "lax",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
             secure: process.env.NODE_ENV === "production",
             path: "/",
             maxAge: SESSION_EXPIRED * 24 * 60 * 60,
         });
 
-        return success(200, "登录成功", {
-            id: check[0].id,
-            nickname: check[0].nickname,
-        });
+        return success(
+            200,
+            "登录成功",
+            {
+                id: check[0].id,
+                nickname: check[0].nickname,
+            },
+            { "Cache-Control": "no-store" },
+        );
     } catch (err) {
         logger.error("登录失败", err);
         return fail(500, "SERVER_ERROR", "服务器内部错误");

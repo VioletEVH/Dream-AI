@@ -59,7 +59,6 @@ export async function POST(req) {
         }
 
         // 更新最新访问时间
-
         const [result] = await pool.query(
             `UPDATE sessions_record SET updated_at = NOW()
              WHERE id = ? AND user_id = ?`,

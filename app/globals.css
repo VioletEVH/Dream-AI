@@ -23,9 +23,8 @@
     --color-line: #242424; /* 常态边框 / 卡片外圈 */
     --color-line-strong: #343434; /* 悬停、聚焦时加强 */
 
-    /* ===== 文字 =====
-
-  --color-fg: #f5f7ff; /* 正文、标题 */
+    /* ===== 文字 ===== */
+    --color-fg: #f5f7ff; /* 正文、标题 */
     --color-fg-muted: #9a9a9a; /* 次要信息 */
     --color-fg-subtle: #6e6e6e; /* 时间戳、辅助说明 */
     --color-fg-faint: #4a4a4a; /* 禁用态、占位符 */

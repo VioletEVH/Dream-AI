@@ -40,8 +40,10 @@ import {
     AGENT_MODEL,
     AGENT_STATUS,
 } from "../../shared/index.js";
+
 export async function GET(req) {
     const logger = makeLogger("chat/GET");
+    logger.info("检测到用户来访");
     try {
         // 用户校验
         const user = await getCurrentUser();
