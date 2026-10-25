@@ -108,7 +108,10 @@ export async function executeRequest(url, config = {}) {
             const method = config?.method ?? "GET";
             res = await fetch(url, {
                 method: method,
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    credentials: "include",
+                },
                 body:
                     method === "GET"
                         ? null
